@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft, ArrowUpRightIcon as ArrowUpRight } from "@/components/icons/ui";
 import { DarkInnerHeader } from "@/components/layout/dark-inner-header";
 
 export default function ReportNotFound() {

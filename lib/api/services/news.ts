@@ -12,11 +12,17 @@ export class NewsService extends StrapiClient {
     limit?: number;
     start?: number;
     includeGallery?: boolean;
+    year?: number;
   }): Promise<StrapiResponseCollection<StrapiNews>> {
     try {
       const sortQuery = options?.sort || "publishedAt:desc";
       let query = `/news?populate[0]=mainImage&populate[1]=tags${options?.includeGallery === false ? "" : "&populate[2]=gallery"}&sort[0]=${sortQuery}`;
       
+      if (options?.year) {
+        const { year } = options;
+        query += `&filters[publishedAt][$gte]=${year}-01-01T00:00:00Z&filters[publishedAt][$lt]=${year + 1}-01-01T00:00:00Z`;
+      }
+
       if (options?.tag) {
         const tagSlugs = options.tag.split(",").filter(Boolean);
         if (tagSlugs.length > 0) {

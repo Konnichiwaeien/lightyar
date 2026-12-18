@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="374" height="334" viewBox="0 0 374 334" fill="none">
+  <defs>
+    <g id="bud" stroke="#616c39" stroke-width="1.45" stroke-linecap="round">
+      <path d="M1 82Q1 44 14 13M4 62Q-4 49-10 48M6 48Q13 37 25 37M9 35Q2 24-4 22"/>
+      <path fill="#889458" d="M-17 43Q-1 40 4 60Q-12 58-17 43ZM9 45Q14 28 34 31Q25 47 9 45ZM-8 16Q6 16 9 34Q-3 32-8 16ZM13 20Q8 6 22 0Q24 14 13 20Z"/>
+    </g>
+    <g id="bloom" stroke="#98601b" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M0 6C-5 25-2 44 7 61M-2 40Q-11 38-15 25Q-4 26-2 40ZM0 49Q0 35 17 29Q15 44 0 49Z"/>
+      <path fill="#ecac32" d="M-5-7C-19-24-25-3-9-2C-29-2-22 16-6 6C-19 25 3 26 1 9C10 27 23 14 8 4C29 8 24-13 8-5C25-21 4-24 2-9C3-27-15-23-5-7Z"/>
+      <circle r="5" fill="#98601b"/>
+    </g>
+  </defs>
+  <g opacity=".145">
+    <use href="#bud" transform="translate(43 37)rotate(-30)"/>
+    <use href="#bloom" transform="translate(212 52)rotate(26)scale(.78)"/>
+    <use href="#bud" transform="translate(314 155)rotate(21)scale(.81)"/>
+    <use href="#bloom" transform="translate(118 205)rotate(-18)"/>
+    <path d="M320 45q-14 3-13 18q11-4 13-18M184 156q9 13 20 9q-5-12-20-9M44 277q13-9 12-20q-12 5-12 20M226 295q-3-13 14-18q-3 17-14 18" fill="#8a782e"/>
+  </g>
+</svg>

@@ -57,8 +57,9 @@ test("treemap area is proportional to the value it claims to show", () => {
 test("confirmed zero is shown, not hidden", () => {
   const outcomes = read("./outcome-list.tsx");
   assert.match(outcomes, /value === 0/);
-  assert.match(outcomes, /tile\.zero \? "ink"/);
-  assert.match(css, /\.reports-curio\[data-tone="ink"\]/);
+  assert.match(outcomes, /rows=\{tiles\}/);
+  assert.match(read("./spread.tsx"), /tile\.zero \? "ink"/);
+  assert.match(read("./story.css"), /\.spread-rows li\[data-tone="ink"\]/);
 });
 
 test("bar reveal animates clip-path, never layout properties", () => {

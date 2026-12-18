@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" preserveAspectRatio="none">
+  <defs><filter id="edge" x="-5%" width="110%"><feGaussianBlur stdDeviation="1.55"/></filter></defs>
+  <path fill="white" filter="url(#edge)" d="M79 419Q53 301 52 230Q54 186 108 151L104 129Q89 121 73 119Q59 116 59 81L65 56 74 42 94 29Q111 31 130 34L149 38Q204 24 263 35L295 37 318 32Q343 21 355 46L358 65 373 72 368 104 358 107 353 106 331 127Q321 183 307 225L315 246Q335 272 317 341L310 420Z"/>
+</svg>

@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { RotateCcwIcon as RotateCcw } from "@/components/icons/ui";
 import { DarkInnerHeader } from "@/components/layout/dark-inner-header";
 
 export default function ReportsError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {

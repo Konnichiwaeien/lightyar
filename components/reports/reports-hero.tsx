@@ -1,137 +1,101 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { ArrowDown } from "lucide-react";
+import { ArrowDownIcon as ArrowDown } from "@/components/icons/ui";
 import { useMotionPreference } from "./use-motion-preference";
 
-/**
- * Первый экран раздела.
- *
- * Вместо одной маски с видео здесь сменяют друг друга настоящие подопечные:
- * фотографии из Strapi с вырезанным фоном, все вписаны в один бокс и прижаты
- * к низу, поэтому при смене собака не прыгает по размеру. Смена медленная,
- * через растворение: страница про отчётность, а не карусель.
- *
- * Форма под ними не круг, а пятно, которое медленно перетекает из одного
- * очертания в другое. Морф идёт на border-radius: контур не перерисовывается
- * на каждом кадре, работает композитор.
- *
- * Заголовок набран тем же Playfair, что и заголовки секций: гротеск Black
- * капителью давал чёрный кирпич и спорил с остальной страницей.
- */
-
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-/**
- * Оформительские портреты, а не выдача из базы. Имена настоящие, это
- * подопечные приюта.
- *
- * Каждая вырезка проходит стандарт из docs/pet-cutout-standard.md: срез,
- * посторонние куски, вуаль, рост, резкость, плита фона, осанка, симметрия.
- * Альма и Джой отсюда ушли: у первой срезан хвост, у второго лапа.
- * Приёмку сторожит hero-cutouts.test.mjs.
- *
- * Порядок вперемешку: светлые и тёмные подопечные чередуются, и первым
- * стоит не тот, кто был на странице раньше, иначе смена набора незаметна.
- *
- * Смотреть вырезку нужно на янтарном пятне, а не на белом листе: на белом
- * не видно ни снега на шерсти, ни соломинок у лап. Альва, Матильда и Гуляш
- * отсеялись именно так, уже после того, как прошли числовую приёмку.
- */
-const PETS = [
-  { src: "/reports/pets/gerda.webp", name: "Герда" },
-  { src: "/reports/pets/kapral.webp", name: "Капрал" },
-  { src: "/reports/pets/bobbi.webp", name: "Бобби" },
-  { src: "/reports/pets/tisha.webp", name: "Тиша" },
-  { src: "/reports/pets/taya.webp", name: "Тая" },
-  { src: "/reports/pets/lakki.webp", name: "Лакки" },
-  { src: "/reports/pets/dzhin.webp", name: "Джин" },
-  { src: "/reports/pets/dzhek.webp", name: "Джек" },
-] as const;
-
-const HOLD_MS = 4200;
-
-const stagger = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
-};
-
-const rise = {
-  hidden: { opacity: 0, y: 28, filter: "blur(8px)" },
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: EASE } },
-};
-
-export function ReportsHero() {
-  const [active, setActive] = useState(0);
-  const reduced = useMotionPreference();
-  const goToOverview = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const target = document.getElementById("itogi");
-    if (!target) return;
-    event.preventDefault();
-    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    window.history.replaceState(null, "", "#itogi");
-  };
-
-  // Кадры сменяются только при живом движении: при просьбе его убрать
-  // остаётся первый портрет, а морф формы гасится в CSS.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setActive((index) => (index + 1) % PETS.length), HOLD_MS);
-    return () => window.clearInterval(id);
-  }, []);
-
+// Снимки из архива приюта. В каждом парном кадре руки и лапы остаются вместе.
+function ShelterPoster() {
   return (
-    <section className="reports-hero">
-      <div className="reports-wrap reports-hero-layout">
-        <motion.div className="reports-hero-copy" variants={stagger} initial={reduced ? "visible" : "hidden"} animate="visible">
-          <motion.h1 variants={rise}>
-            <span>
-              <span className="reports-mark">Считайте</span> вместе с нами
-            </span>
-            <em>отчёты, документы, имена</em>
-          </motion.h1>
-          {/* Кнопка внизу колонки: заголовок и она держат экран за два угла,
-              а между ними остаётся воздух. Плавно ведёт ко второй секции;
-              при «меньше движения» прыжок без анимации. */}
-          <motion.a className="reports-hero-cta" href="#itogi" variants={rise} onClick={goToOverview}>
-            К отчётам
-            <span className="reports-hero-cta-ico" aria-hidden="true">
-              <ArrowDown className="reports-pic" />
-            </span>
-          </motion.a>
-        </motion.div>
+    <div className="shelter-poster">
+      <span className="poster-canopy" aria-hidden="true" />
+      <div className="poster-hills" aria-hidden="true" />
+      <svg className="poster-skyline" preserveAspectRatio="none" viewBox="0 0 1600 960" fill="none" aria-hidden="true">
+        <g className="poster-plane">
+          <path className="poster-trail" pathLength="1" stroke="#f8a00b" strokeWidth="4" strokeLinecap="round" d="M-20 240C110 254 204 124 126 148S178 310 376 183"/>
+          <path fill="#f59e0b" d="M367 177C373 161 387 159 406 157L396 189 387 175 375 186Z" />
+          <path stroke="#fff9ee" strokeWidth="3" strokeLinecap="round" d="M404 158L384 172" />
+        </g>
+        <path className="poster-heart" transform="translate(44,-5)" pathLength="1" stroke="#e97336" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" d="M1161 343C1131 308 1076 287 1102 266C1116 255 1141 273 1148 290C1140 235 1191 209 1190 256C1189 278 1163 305 1161 334" />
+        <g fill="#ffb115">
+          <path d="M494 283q0 23 23 26-21 1-24 26-3-24-23-26 20-3 24-26M1233 167q3 21 20 24-18 2-20 23-3-21-19-23 16-2 19-24"/>
+        </g>
+      </svg>
+      <div className="poster-pair poster-stroke">
+        <Image src="/reports/portraits/belly.jpg" alt="Волонтёр гладит белую собаку, которая перевернулась на спину." width={1814} height={1381} loading="eager" unoptimized />
       </div>
+      <div className="poster-pair poster-hug">
+        <Image src="/reports/studio/embrace.jpg" alt="Собака положила лапы на плечи волонтёра и прижалась к его щеке."
+          width={1168} height={1697} loading="eager" fetchPriority="high" unoptimized />
+      </div>
+      <div className="poster-friends">
+        <Image className="friend-smile" src="/reports/portraits/smile.jpg" alt="Улыбающийся рыжий пёс" width={1700} height={2560} loading="eager" unoptimized />
+        <Image className="friend-sunny" src="/reports/portraits/sunny.jpg" alt="Светлая собака с голубыми глазами" width={2021} height={1700} loading="eager" unoptimized />
+        <Image className="friend-panda" src="/reports/portraits/panda.jpg" alt="Чёрно-белый пёс" width={2020} height={2020} loading="eager" unoptimized />
+        <span className="field-daisies" aria-hidden="true" />
+        <span className="field-grass" aria-hidden="true" />
+        <span className="field-ball" aria-hidden="true" />
+        <Image className="friend-kitten" src="/reports/portraits/kitten.jpg" alt="Бело-рыжий котёнок положил лапу на полосатый мяч" width={1786} height={2560} loading="eager" unoptimized />
+        <span className="field-thyme" aria-hidden="true" />
+        <span className="field-butterfly" aria-hidden="true"><i /></span>
+      </div>
+      <svg className="poster-marks" preserveAspectRatio="none" viewBox="0 0 1600 960" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path stroke="#33281d" strokeWidth="6" d="M432 381l21-37m-1 61q22-18 47-20m-37 47 26 1M1027 490l-3-29m27 30 16-41m11 55 25-18"/>
+        <path stroke="#ed7331" strokeWidth="6" transform="translate(-65,-95)" d="M568 610C524 605 496 580 514 571Q530 559 546 580C522 544 566 527 565 568L568 603"/>
+      </svg>
+    </div>
+  );
+}
 
-      <div className="reports-hero-stage">
-        <motion.div
-          className="reports-hero-blob"
-          aria-hidden="true"
-          initial={reduced ? false : { opacity: 0, scale: 0.78 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.3, ease: EASE }}
-        />
-
-        <div className="reports-hero-pets">
-          {PETS.map((pet, index) => (
-            <Image
-              key={pet.src}
-              className="reports-hero-pet"
-              data-active={index === active}
-              src={pet.src}
-              alt={`${pet.name} из приюта «Светлый»`}
-              width={900}
-              height={1150}
-              priority={index === 0}
-              sizes="(max-width: 900px) 78vw, 42vw"
-            />
-          ))}
+export function ReportScene({ annual = false, children, links, back }: {
+  annual?: boolean;
+  children: ReactNode;
+  links: ReactNode;
+  back?: ReactNode;
+}) {
+  const still = useMotionPreference();
+  return (
+    <section className="reports-cover" data-static={still}>
+      <div className="reports-stage">
+        {back}
+        {annual && <>
+          <div className="reports-sky" aria-hidden="true">
+            <span className="autumn-drift" /><span className="autumn-drift autumn-drift-far" />
+            <span className="reports-sun"><i /></span>
+          </div>
+          <div className="reports-meadow" aria-hidden="true">
+            <span className="reports-horizon" /><span className="reports-west" /><span className="reports-east" />
+          </div>
+        </>}
+        <div className="reports-cover-inner">
+          <div className="reports-cover-copy">
+            {children}
+            <div className="reports-cover-links">{links}</div>
+          </div>
+          {annual ? <div className="reports-desk">
+            <span aria-hidden="true" className="leaf-trail" />
+            <Image className="reports-portrait" src="/reports/studio/bobbi-autumn.webp" alt="Бобби прижал лапой конверт и тянется языком к кленовому листу на носу" width={1774} height={887}
+              loading="eager" fetchPriority="high" unoptimized />
+          </div> : <ShelterPoster />}
         </div>
-
+        {annual && <span className="reports-near" aria-hidden="true" />}
+        <div className="reports-edge" aria-hidden="true" />
       </div>
-
-      <div className="reports-hero-grain" aria-hidden="true" />
     </section>
+  );
+}
+
+export function ReportsHero({ hasDocuments }: { hasDocuments: boolean }) {
+  return (
+    <ReportScene
+      links={<>
+        <a href="#arhiv">Отчёты по годам<ArrowDown size={18} aria-hidden="true" /></a>
+        {hasDocuments && <a href="#dokumenty">Документы<ArrowDown size={16} aria-hidden="true" /></a>}
+      </>}
+    >
+      <h1><em>Отчёты</em></h1>
+      <p>Кто попал в приют, кто уже нашёл семью и сколько денег поступило в фонд.</p>
+    </ReportScene>
   );
 }

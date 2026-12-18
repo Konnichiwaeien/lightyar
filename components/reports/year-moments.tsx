@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ResilientImage } from "@/components/ui/resilient-image";
 import Link from "next/link";
 import type { StrapiNews } from "@/lib/api/types";
 import { newsService } from "@/lib/api/services/news";
@@ -9,7 +9,7 @@ import { verified } from "@/lib/reports/moments-verify";
    одной клетке. На шести колонках это ровно пять рядов; на четырёх и двух
    высокие становятся обычными, и сетка снова закрывается без дыр. */
 const COUNT = 20;
-/** Меньше восьми кадров стеной не смотрятся: тогда берём весь архив. */
+/** Показываем галерею, только когда есть хотя бы восемь кадров за этот год. */
 const MIN = 8;
 const SPANS: (string | undefined)[] = [
   "big", undefined, undefined, "tall", undefined, undefined, "wide", undefined, undefined,
@@ -21,36 +21,22 @@ const when = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", y
 /**
  * Стена кадров года: жизнь приюта, какой её снимают волонтёры.
  *
- * Берём новости этого года. Если их кадров на стену не хватает, стена
- * собирается из всего архива, и лид честно говорит об этом: у каждого
- * кадра стоит своя дата, а ссылка ведёт на заметку.
+ * Архив другого года может содержать отчёты и события за иной период.
  */
-export async function YearMoments({ news, archive, year }: { news: StrapiNews[]; archive: StrapiNews[]; year: number }) {
+export async function YearMoments({ news, year }: { news: StrapiNews[]; year: number }) {
   const resolve = (url: string) => newsService.resolveMediaUrl(url);
-  const own = await verified(pickYearMoments(news, COUNT + 8, resolve), MIN);
-  const ownYear = own.length >= MIN;
-  const shots = (ownYear ? own : await verified(pickYearMoments(archive, COUNT + 8, resolve), MIN)).slice(0, COUNT);
+  const shots = (await verified(pickYearMoments(news, COUNT + 8, resolve), MIN)).slice(0, COUNT);
   if (shots.length < MIN) return null;
 
   return (
     <section className="reports-year-moments" aria-labelledby="year-moments-title">
       <div className="reports-wrap">
         <h2 id="year-moments-title">
-          {ownYear ? year + " год " : "Приют "}
+          {year} год{" "}
           <span className="reports-mark">в кадрах</span>
         </h2>
         <p className="reports-year-lead">
-          {ownYear ? (
-            <>
-              Кадры из новостей приюта за <strong>{year} год</strong>. Нажмите на любой, откроется заметка.
-            </>
-          ) : (
-            <>
-              За {year} год в новостях {own.length === 0 ? "кадров нет" : "кадров мало"}, так что здесь{" "}
-              <strong>вся жизнь приюта</strong>, как её снимают волонтёры. Под каждым кадром своя дата. Нажмите на любой,
-              откроется заметка.
-            </>
-          )}
+          Кадры из новостей приюта за <strong>{year} год</strong>. Нажмите на фотографию, чтобы открыть заметку.
         </p>
       </div>
 
@@ -58,7 +44,7 @@ export async function YearMoments({ news, archive, year }: { news: StrapiNews[];
         {shots.map((shot, index) => (
           <li key={shot.src} data-span={SPANS[index]} style={{ "--i": index } as React.CSSProperties}>
             <Link href={shot.href} className="reports-moment" aria-label={shot.title + ", " + when.format(new Date(shot.date))}>
-              <Image
+              <ResilientImage
                 src={shot.src}
                 alt=""
                 width={shot.width}

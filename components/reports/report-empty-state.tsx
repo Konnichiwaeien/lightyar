@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRightIcon as ArrowUpRight } from "@/components/icons/ui";
 
 interface ReportEmptyStateProps {
   unavailable?: boolean;

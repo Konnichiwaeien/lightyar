@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Download, FileText } from "lucide-react";
+import { DownloadIcon as Download, FileTextIcon as FileText } from "@/components/icons/ui";
 import type { ReportDocument } from "@/lib/reports/normalize-report";
 
 const TYPE_LABEL: Record<ReportDocument["documentType"], string> = {

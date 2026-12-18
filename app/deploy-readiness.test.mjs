@@ -151,11 +151,13 @@ test("page metadata relies on the root title template without repeating the bran
 });
 
 test("known narrow-screen grids and controls can shrink to the viewport", async () => {
-  const reports = await read("../components/reports/reports.css");
+  const reports = await read("../components/reports/chapters.css");
   const campaigns = await read("../components/campaigns/campaigns.css");
   const about = await read("../components/about/about-narrative.css");
 
-  assert.match(reports, /minmax\(min\(100%,\s*290px\),\s*1fr\)/);
+  // Вместо сетки карточек теперь портреты, переключатели и шкала по месяцам.
+  assert.match(reports, /@media \(max-width: 800px\)\s*\{[^}]*\.population-main,\.intake-season\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(reports, /\.population-options\s*\{[^}]*flex-wrap:\s*wrap/);
   // Сетка считает колонку от ширины экрана: на 320 она схлопывается в одну,
   // а не выпирает наружу.
   assert.match(campaigns, /minmax\(min\(100%,\s*[\d.]+rem\),\s*1fr\)/);

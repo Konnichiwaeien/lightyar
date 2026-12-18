@@ -1,0 +1,374 @@
+/* Бумажное небо и листопад. */
+.reports-page .reports-sun {
+  top: 13%; right: 5%; width: min(14vw, 22svh, 244px);
+  aspect-ratio: 520/478;
+}
+.reports-sun i { position: absolute; inset: 0; }
+.reports-sun i {
+  background: url("/reports/studio/sunrise.webp") center / contain no-repeat;
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .reports-page[data-page=year] .reports-sun { top: 28%; }
+}
+.reports-page[data-page="year"] .reports-desk {
+  width: min(65vw,89svh,1090px);
+  aspect-ratio: 2;
+  flex: none;
+}
+.reports-page .reports-desk::before {
+  inset: auto -1% -2%;
+  height: 30%;
+  background: radial-gradient(ellipse 32% 21% at 36% 76%, #68411785,transparent),
+              radial-gradient(ellipse 12% 10% at 89% 26%, #563116af,transparent),
+              radial-gradient(ellipse 48% 39% at 52% 56%, #754a2199,transparent);
+}
+.autumn-drift,.leaf-trail {
+  position: absolute;
+  aspect-ratio: 558/480;
+  width: min(9%,140px);
+  top: 24%;
+  left: 13%;
+  background: url("/reports/studio/maples.webp") center / contain no-repeat;
+  clip-path: polygon(12% 0,100% 0,100% 100%,0 100%,0 34%);
+  rotate: -22deg;
+  filter: drop-shadow(0 5px 5px #60411c38);
+}
+.autumn-drift-far { top: 40%; left: 23%; width: min(4%,80px); rotate: 63deg; }
+.leaf-trail { top: 78%; left: 83%; width: 15%; z-index: 1; rotate: 32deg; }
+@keyframes autumn-wind {
+  0% { translate: 0; }
+  50% { translate: 80% 130%; rotate: 58deg; }
+  100% { translate: 215% 186%; rotate: 134deg; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .autumn-drift {
+      animation: autumn-wind linear both;
+      animation-timeline: --cover;
+      animation-range: exit 0% exit 77%;
+    }
+    .autumn-drift-far { animation-range: exit 0% exit 52%; }
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .reports-page[data-page="year"] .reports-sun {
+    width: 17vw; right: 6%; top: 34%;
+  }
+  .autumn-drift { width: 12vw; left: 7%; top: 36%; }
+  .autumn-drift-far { width: 6vw; top: 46%; left: 22%; }
+  .reports-page[data-page="year"] .reports-desk { width: min(96vw, 80svh); }
+}
+@media (max-width: 600px) {
+  .reports-page[data-page="year"] .reports-sun { top: 48%; }
+  .reports-page:not([data-page]) .reports-sun { top: 6%; right: 24%; width: 13vw; }
+  .autumn-drift { top: 48%; }
+  .autumn-drift-far { top: 62%; }
+}
+@media (max-height: 740px) and (max-width:600px) {
+  .reports-page .reports-sun { display: none; }
+  .autumn-drift { top: 54%; left: 42%; }
+  .autumn-drift-far { display: none; }
+}
+
+/* У ворот. Каждая надпись на щите повторяет видимую текстовую сводку. */
+.yard-set .yard-land {
+  inset: 20% -17% -2% -7%;
+  background: url("/reports/studio/valley.svg") center bottom / auto 75% no-repeat;
+  mask: radial-gradient(ellipse, black 44%, transparent 72%);
+}
+.yard-set .yard-rays { opacity: .8; }
+.yard-set .yard-breeze {
+  width: 14%; aspect-ratio: 558/480; top: 7%; left: 10%;
+  clip-path: polygon(12% 0,100% 0,100% 100%,0 100%,0 34%);
+  background-image: url("/reports/studio/maples.webp");
+  rotate: 30deg;
+}
+@keyframes yard-leaf {
+  0% { translate: 150% -65%; rotate: -25deg; opacity: 0; }
+  20% { opacity: 1; }
+  50% { translate: -96% 160%; rotate: 64deg; }
+  100% { translate: 12% 600%; rotate: 168deg; }
+}
+@keyframes yard-autumn {
+  0% { filter: none; }
+  100% { filter: hue-rotate(-34deg) saturate(1.7); }
+}
+@keyframes yard-gold {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.yard-stage { isolation: isolate; }
+.yard-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 42% 52% at 73% 50%, #ffbf457d,transparent);
+}
+@media (max-width: 840px) {
+  .yard-stage::before { background: radial-gradient(ellipse 70% 34% at 50% 70%, #ffbf457d,transparent); }
+}
+.yard-plaque { background: #ffb625; }
+.yard-reading {
+  position: absolute;
+  inset: 17% 0 7%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: .6cqw;
+}
+.yard-reading:not(:first-child) { opacity: 0; }
+.yard-reading b { padding: 0; font-size: 23.5cqw; line-height: .96; }
+.yard-reading b[data-digits="3"] { font-size: 20cqw; }
+.yard-reading small { font-size: 3cqw; font-weight: 560; line-height: 1.1; }
+@keyframes count-leave { 0% { opacity: 1; } 44%,100% { opacity: 0; } }
+@keyframes count-wait { 0%,57%,100% { opacity: 0; } 44% { opacity: 1; } }
+@keyframes count-home { 0% { opacity: 0; } 57%,100% { opacity: 1; } }
+@keyframes yard-door { from { filter: brightness(.87) saturate(.75); } to { filter: brightness(1.08); } }
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .yard-reading {
+      animation: count-leave steps(1,end) both;
+      animation-timeline: --yard;
+      animation-range: cover 0% cover 100%;
+    }
+    .yard-reading:nth-child(2) { animation-name: count-wait; }
+    .yard-reading:nth-child(3) { animation-name: count-home; }
+    .yard-stage::before {
+      animation: yard-gold linear both;
+      animation-timeline: --yard;
+      animation-range: cover 44% cover 61%;
+    }
+    .yard-set .yard-tree {
+      animation-name: yard-open, yard-autumn;
+      animation-range: cover 0% cover 30%, cover 40% cover 62%;
+    }
+    .yard-set .yard-breeze { animation-name: yard-leaf; --from: 33%; --to: 66%; animation-timing-function: linear; }
+    .yard-set .yard-house { animation-name: yard-door; --from: 51%; --to: 62%; }
+  }
+}
+.archive-source { max-width: 50ch; margin-block: 18px; color: var(--ink); }
+.archive-source summary { width: fit-content; cursor: pointer; text-decoration: underline 2px var(--amber); text-underline-offset: 4px; padding-block: 8px; }
+.archive-source summary:hover { text-decoration-color: currentColor; }
+.archive-source p { padding: 8px 0; font-size: 16px; }
+.archive-source:has(summary:focus-visible) { outline: 2px solid currentColor; }
+
+/* Сколько ждут семью. */
+.reports-page .reports-scales .wait-story {
+  display: grid;
+  grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+  gap: clamp(30px,5vw, 80px);
+  align-items: center;
+  padding-block: 20px;
+}
+.reports-page .wait-story h2 { font-size: clamp(45px,5vw,76px); margin: 0 0 .35em; }
+.reports-page .wait-story .wait-lead { font-size: clamp(18px,1.55vw,24px); color: var(--ink); margin: 0; max-width: 34ch; text-wrap: pretty; }
+.wait-ages { margin: 28px 0 18px; }
+.wait-story .wait-ages h3,.intake-season h3 { font: 560 clamp(24px,2.1vw,34px)/1.16 var(--font-golos),sans-serif; letter-spacing: -.035em; }
+.wait-ages p { color: var(--muted); margin: 6px 0 14px; }
+.wait-ages ul { display: flex; flex-wrap: wrap; gap: .8em 2em; }
+.wait-ages li { display: flex; align-items: center; gap: 10px; }
+.wait-ages b { font-size: 34px; font-weight: 580; letter-spacing: -.04em; line-height: 1.1; background: linear-gradient(transparent 77%,var(--amber) 77%); }
+.wait-story a {
+  display: inline-block;
+  color: var(--ink);
+  text-decoration: underline 2px var(--amber);
+  text-underline-offset: 6px;
+  padding-block: 12px;
+}
+.wait-story a:hover { text-decoration-color: currentColor; }
+.wait-story a:active { translate: 0 1px; }
+.reports-scales .wait-portrait {
+  position: relative; margin: 0 auto; width: min(94%,560px);
+  aspect-ratio: 1.12; isolation: isolate;
+}
+.wait-portrait::before {
+  content: ""; position: absolute; inset: 3% 3% 4% 5%;
+  background: #ffbd34;
+  border-radius: 63% 37% 40% 60% / 49% 53% 47% 51%;
+  rotate: 14deg;
+}
+.surface .wait-portrait img {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 92%; height: 96%;
+  border-radius: 49% 51% 42% 58% / 55% 48% 52% 45%;
+  object-position: 50% 35%;
+}
+.reports-page .wait-portrait figcaption {
+  position: absolute; bottom: -4%; left: -4%; margin: 0;
+  display: grid; width: fit-content; justify-items: start;
+  background: var(--amber);
+  color: var(--ink);
+  font-size: clamp(13px,1.1vw,16px);
+  text-align: left;
+  padding: .8em 1.3em;
+  rotate: -5deg;
+  box-shadow: var(--stack-shadow);
+}
+.wait-portrait strong { font: italic 550 clamp(38px,4vw,60px)/1.2 var(--font-playfair),serif; }
+.wait-portrait b { font-size: clamp(20px,1.8vw,28px); letter-spacing: -.04em; }
+.wait-portrait::after {
+  content: ""; position: absolute;
+  width: 35%; bottom: -3%; right: -3%; aspect-ratio: 1.55;
+  background: url("/reports/studio/garden.webp") center / contain no-repeat;
+}
+
+/* Картотека и поступления по месяцам */
+
+.population { grid-column: 1 / -1; }
+.population-main {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,.96fr);
+  align-items: center;
+  gap: 8%;
+  padding: 18px 0 30px;
+}
+.population-cast { display: flex; align-items: flex-start; justify-content: center; }
+.population-cast figure {
+  position: relative;
+  margin: 0;
+  width: 55%;
+  aspect-ratio: .95;
+  border-radius: 50%;
+  background: #ebd6b1;
+}
+.population-cast figure + figure { width: 47%; margin: 11% 0 0 -4%; }
+.population-cast img { position: absolute; inset: 0; border-radius: 50%; outline: 6px solid #fffaf0; }
+.population-cast figcaption {
+  position: absolute;
+  bottom: -2%; left: -2%;
+  display: flex; gap: 8px; align-items: baseline;
+  padding: .35em .75em .55em;
+  rotate: -5deg;
+  background: var(--amber);
+  font-size: clamp(16px,1.55vw,22px);
+  line-height: 1;
+  box-shadow: var(--stack-shadow);
+}
+.population-cast b { font-size: 2em; font-weight: 600; letter-spacing: -.04em; }
+.population-cast figure + figure figcaption { left: auto; right: 0; rotate: 4deg; }
+/* Один достоверный портрет на две подписи, если у второй группы нет фото. */
+.population-cast[data-pair=false] {
+  position: relative;
+  aspect-ratio: 1.65;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.1em;
+}
+.population-cast[data-pair=false] figure { position: static; aspect-ratio: auto; margin: 0; background: none; }
+.population-cast[data-pair=false]::before {
+  content: ""; position: absolute; inset: 0 0 0 30%; border-radius: 50%;
+  background: #f8eaca;
+}
+.population-cast[data-pair=false] img {
+  left: auto; width: 70%; height: 100%; object-fit: cover; object-position: center 54%;
+}
+.population-cast[data-pair=false] figcaption { position: relative; width: fit-content; left: 0; z-index: 1; }
+.population-cast[data-pair=false] figure + figure figcaption { left: 12%; }
+.population-options { display: flex; gap: 8px 18px; flex-wrap: wrap; }
+.population-options button {
+  font: 520 clamp(17px,1.6vw,23px)/1.2 var(--font-golos),sans-serif;
+  letter-spacing: -.035em;
+  padding: 9px 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+.population-options button[aria-pressed=true] { color: var(--ink); text-decoration: underline 5px var(--amber); text-underline-offset: 6px; }
+.population-options button:hover { color: var(--ink); }
+.population-options button:active { translate: 0 1px; }
+.population-meter { display: flex; overflow: hidden; border-radius: 12px; height: clamp(24px,3vw,42px); margin-block: 25px; }
+.population-meter i,.population-details li::before { background: var(--swatch); }
+.population-meter i:first-child,.population-details li:first-child { --swatch: #f5a00c; }
+.population-meter i:nth-child(2),.population-details li:nth-child(2) { --swatch: #444737; }
+.population-meter i:nth-child(3),.population-details li:nth-child(3) { --swatch: #d7784e; }
+.population-meter i:nth-child(4),.population-details li:nth-child(4) { --swatch: #cabb9d; }
+.population-details ul { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px 1em; min-height: 88px; }
+.population-details li { display: flex; align-items: center; gap: 7px; color: var(--muted); }
+.population-details li::before { content: ""; width: 13px; height: 13px; border-radius: 50%; }
+.population-details b { font-size: clamp(22px,2vw,28px); letter-spacing: -.04em; color: var(--ink); font-weight: 580; }
+.intake-season {
+  display: grid; align-items: center; grid-template-columns: minmax(0,.6fr) minmax(0,1.4fr); gap: 5%;
+  margin: var(--section-gap) 0 0;
+}
+.intake-season p { margin-top: 12px; color: var(--muted); }
+.intake-season ol { display: flex; gap: 1.4%; height: clamp(160px,17vw,224px); }
+.intake-season li { flex: 1; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 9px; }
+.intake-season li div { position: relative; height: calc((100% - 65px) * var(--n)); width: 100%; }
+.intake-season li div::after {
+  content: ""; position: absolute; inset: 0; transform-origin: bottom;
+  border-radius: 60px 60px 0 0; background: #d9c196;
+}
+.intake-season li[data-peak=true] div::after { background: var(--amber); }
+.intake-season li b { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; font-size: clamp(16px,1.55vw,22px); font-weight: 570; }
+.intake-season li span { text-transform: uppercase; font-size: clamp(11px,.95vw,14px); color: var(--muted); }
+@keyframes meter-appear { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes bar-appear { from { transform: scaleY(0); } }
+@keyframes wait-name { from { translate: 14% 20%; rotate: 6deg; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .population-meter { animation: meter-appear .4s ease-out; }
+    .intake-season li div::after { animation: bar-appear ease-out both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    .wait-portrait figcaption { animation: wait-name ease-out both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+  }
+}
+@media (max-width: 800px) {
+  .reports-page .reports-scales .wait-story,.population-main,.intake-season { grid-template-columns: minmax(0,1fr); gap: 26px; }
+  .reports-page .wait-story h2 { font-size: clamp(35px,8vw,49px); }
+  .reports-page .reports-scales .wait-story { max-width: 600px; padding-block: 0 12px; }
+  .reports-page .wait-portrait figcaption { font-size: 12px; padding: 9px 13px; }
+  .wait-portrait strong { font-size: 32px; }
+  .population-main { gap: 36px; padding-bottom: 0; }
+  .population-cast { width: min(96%,480px); margin-inline: auto; }
+  .population-details { max-width: 540px; margin-inline: auto; width: 100%; }
+  .population-options { justify-content: space-between; gap: 5px; }
+  .population-meter { margin-block: 16px; }
+  .population-details ul { font-size: 14px; min-height: 68px; }
+  .intake-season li span { font-size: clamp(10px,2.75vw,13px); text-transform: lowercase; }
+  .intake-season ol { gap: 1%; }
+}
+
+/* Суммы читаются и до начала анимации, и при полной миске. */
+.reports-page .reports-till-stage {
+  width: 100%;
+  max-width: min(96vw, 1740px);
+  padding-inline: 4%;
+  grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);
+  gap: 5%;
+}
+.reports-till-copy { position: relative; z-index: 1; }
+.reports-page .reports-till .reports-till-scene { width: min(100%, 100svh); }
+.till-ground,.till-supplies { position: absolute; z-index: -1; }
+.till-ground {
+  inset: 20% -26% -5% -24%;
+  background: url("/reports/studio/valley.svg") center bottom / cover no-repeat;
+  mask: radial-gradient(ellipse, black 44%, transparent 72%);
+}
+.till-supplies {
+  background: url("/reports/studio/supplies.webp") center bottom / contain no-repeat;
+  left: -9%; bottom: 17%; width: 36%; height: 45%;
+  filter: drop-shadow(0 6px 5px #40240430);
+}
+.reports-page .reports-till-copy h2 { font-size: clamp(42px,min(5vw,8svh),84px); }
+.reports-page .reports-till-sum { margin: 3svh 0 2svh; }
+.reports-page .reports-till-sum b { font-size: clamp(38px,min(5.1vw,8svh),88px); line-height: 1.05; }
+.reports-page .reports-till-copy p.till-explanation,
+.reports-page .reports-till-sum span {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: clamp(17px,1.42vw,23px);
+  line-height: 1.48;
+  font-weight: 400;
+  max-width: 39ch;
+  text-wrap: pretty;
+}
+.reports-page .reports-till-sum b { letter-spacing: -.055em; font-weight: 680; }
+.till-explanation strong { color: var(--ink); white-space: nowrap; font-weight: 600; }
+@media (max-width: 860px), (max-height: 690px) {
+  .reports-page .reports-till { height: auto; }
+  .reports-page .reports-till .reports-till-sticky { position: static; height: auto; padding-block: 48px; }
+}
+@media (max-width: 860px) {
+  .reports-page .reports-till-stage { max-width: 640px; grid-template-columns: minmax(0,1fr); gap: 26px; padding-inline: 6%; }
+  .reports-page .reports-till .reports-till-scene { width: min(90%,490px); order: -1; }
+  .reports-page .reports-till-copy h2 { font-size: clamp(38px,10.5vw,62px); }
+  .reports-page .reports-till-sum b { font-size: clamp(36px,11vw,64px); }
+}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { buildComposition } from "./shelter-scales.ts";
 import test from "node:test";
 import { buildPetStats } from "./pet-stats.ts";
 
@@ -85,4 +86,15 @@ test("timeline crosses the year boundary", () => {
 test("no adoptions yields an empty timeline instead of a flat line", () => {
   const stats = buildPetStats([pet(), pet()]);
   assert.deepEqual(stats.adoptionTimeline, []);
+});
+
+test("missing sterilization or size is not a negative answer", () => {
+  const pets = [true, false, undefined].map((sterilized, i) => ({
+    documentId: String(i), name: "Пёс", type: "dog" as const, status: "shelter" as const, inTreatment: false, sterilized,
+  }));
+  const c = buildComposition(pets);
+  assert.equal(c.total, 3);
+  assert.equal(c.sterilized, 1);
+  assert.equal(c.notSterilized, 1);
+  assert.equal(c.large + c.medium + c.small, 0);
 });

@@ -1,83 +1,56 @@
+import type { ReactNode } from "react";
+import { ArrowDownIcon as ArrowDown } from "@/components/icons/ui";
 import Image from "next/image";
-import type { YearReport } from "@/lib/reports/year-report";
-import type { FinancialSummary } from "@/lib/reports/normalize-report";
 import { plural } from "@/lib/reports/shelter-scales";
-import { CountUp } from "./count-up";
 
-const money = (value: number) =>
-  `${new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} ₽`;
-
-/**
- * Три числа, которыми год открывается: кто пришёл, кто остался под опекой
- * и сколько денег собрали. Крупная плитка слева с настоящим кадром, две
- * цветные справа. Секция прячется, если ни одного числа нет.
- */
-export function YearHighlights({
-  data,
-  finance,
-  face,
-}: {
-  data: YearReport;
-  finance?: FinancialSummary;
-  /** Кадр для крупной плитки. Страница выбирает его так, чтобы он не повторял обложку. */
-  face?: { src: string };
-}) {
-  // Кадра может не быть: год без карточек с фотографиями оставит плитку цветной.
-  const fallback = data.arrived.find((pet) => pet.cover) ?? data.inCare.find((pet) => pet.cover);
-  const portrait = face ?? (fallback?.cover ? { src: fallback.cover } : undefined);
-  const income = finance?.income;
-  const hasNumbers = data.arrived.length > 0 || data.inCare.length > 0 || income !== undefined;
-  if (!hasNumbers) return null;
-
+function Gate({ count, home, waiting, children }: { count: number; home: number; waiting: number; children: ReactNode }) {
   return (
-    <section className="reports-highlights" aria-labelledby="highlights-title">
-      <div className="reports-wrap">
-        <h2 id="highlights-title">
-          Год <span className="reports-mark">коротко</span>
-        </h2>
-
-        <ul className="reports-curio-grid">
-          <li className="reports-curio" data-tone={portrait ? "photo" : "card"} data-span="big" style={{ "--i": 0 } as React.CSSProperties}>
-            {portrait ? (
-              <>
-                <Image src={portrait.src} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />
-                <span className="reports-curio-scrim" aria-hidden="true" />
-              </>
-            ) : null}
-            <b>
-              <CountUp value={data.arrived.length} />
-              <small>{plural(data.arrived.length, "подопечный", "подопечных", "подопечных")}</small>
-            </b>
-            <span>поступили под опеку за год</span>
-          </li>
-
-          <li className="reports-curio" data-tone="amber" data-span="tall" style={{ "--i": 1 } as React.CSSProperties}>
-            <i className="reports-fact-ico reports-curio-ico" data-icon="hands-paw" aria-hidden="true" />
-            <b>
-              <CountUp value={data.inCare.length} />
-            </b>
-            <span>оставались под опекой к 31 декабря</span>
-          </li>
-
-          {income !== undefined ? (
-            <li className="reports-curio" data-tone="ink" data-fit="long" style={{ "--i": 2 } as React.CSSProperties}>
-              <i className="reports-fact-ico reports-curio-ico" data-icon="ruble" aria-hidden="true" />
-              <b>{money(income)}</b>
-              <span>поступило от граждан</span>
-            </li>
-          ) : null}
-
-          {data.photos > 0 ? (
-            <li className="reports-curio" data-tone="moss" style={{ "--i": 3 } as React.CSSProperties}>
-              <i className="reports-fact-ico reports-curio-ico" data-icon="camera" aria-hidden="true" />
-              <b>
-                <CountUp value={data.photos} />
-              </b>
-              <span>кадров в карточках этих подопечных</span>
-            </li>
-          ) : null}
-        </ul>
+    <section className="yard" aria-labelledby="highlights-title">
+      <div className="yard-stage">
+        <div className="reports-wrap yard-wrap">
+          <div className="yard-copy">{children}</div>
+          <div className="yard-set" aria-hidden="true">
+            <i className="yard-land" />
+            <i className="yard-rays" />
+            <i className="yard-tree" />
+            <i className="yard-breeze" />
+            <i className="yard-house" />
+            <i className="yard-rail" />
+            <div className="yard-plaque">
+              {[[count, "в картотеке"], [waiting, "в приюте"], [home, "уже дома"]].map(([value,label]) =>
+                <span key={label} className="yard-reading"><b data-digits={String(value).length}>{value}</b><small>{label}</small></span>
+              )}
+              <Image className="yard-guide" src="/reports/studio/kapral-paws.webp" alt="" width={1254} height={1254} unoptimized />
+            </div>
+            <i className="yard-flowers" />
+            <i className="yard-leaves" />
+          </div>
+        </div>
       </div>
     </section>
+  );
+}
+
+export function ShelterHighlights({ total, home, waiting }: { total: number; home: number; waiting: number }) {
+  if (!total) return null;
+  return (
+    <Gate count={total} waiting={waiting} home={home}>
+      <h2 id="highlights-title">Все наши <span className="reports-mark">подопечные</span></h2>
+      <p>В картотеке приюта <strong>{total} {plural(total, "питомец", "питомца", "питомцев")}</strong>. Здесь можно узнать историю каждого, даже если он уже нашёл семью.</p>
+      <div className="yard-split">
+        <div className="yard-meter" aria-hidden="true">
+          <span style={{ flex: waiting }} />
+          <span style={{ flex: home }} />
+        </div>
+        <dl>
+          <div><dt>в приюте</dt><dd>{waiting}</dd></div>
+          <div><dt>уже дома</dt><dd>{home}</dd></div>
+        </dl>
+      </div>
+      <a className="reports-year-cta" href="#podopechnye">
+        Познакомиться со всеми
+        <span className="reports-year-cta-ico" aria-hidden="true"><ArrowDown className="reports-pic" /></span>
+      </a>
+    </Gate>
   );
 }

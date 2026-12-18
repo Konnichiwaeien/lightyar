@@ -1,14 +1,9 @@
 import type { YearReport } from "@/lib/reports/year-report";
-import { CountUp } from "./count-up";
+import { ResilientImage } from "@/components/ui/resilient-image";
+import { plural } from "@/lib/reports/shelter-scales";
 import { ReportCharts } from "./report-charts";
 
-/**
- * Приют в разрезе на конец года: четыре кольца и сезонная кривая.
- *
- * Те же диаграммы, что на общей странице, но по составу этого года. Секция
- * прячется, если под опекой к 31 декабря было меньше трёх подопечных:
- * кольца из двух долей ничего не объясняют.
- */
+/** Состав на конец года и поступления за каждый месяц по данным анкет. */
 export function YearBreakdown({ data }: { data: YearReport }) {
   if (data.inCare.length < 3) return null;
 
@@ -16,50 +11,39 @@ export function YearBreakdown({ data }: { data: YearReport }) {
     <section className="reports-charts" aria-labelledby="breakdown-title">
       <div className="reports-wrap">
         <h2 id="breakdown-title">
-          Приют <span className="reports-mark">в разрезе</span>
+          Под опекой <span className="reports-mark">в конце года</span>
         </h2>
         <p className="reports-breakdown-lead">
-          Кто оставался под опекой <strong>к 31 декабря {data.year} года</strong>: собаки и кошки, девочки и мальчики,
-          крупные и небольшие. Кривая ниже показывает, в какие месяцы приходили новые.
+          Включены карточки питомцев, которые оставались в приюте <strong>31 декабря {data.year} года</strong>.
         </p>
-        <ReportCharts composition={data.composition} monthly={data.monthlyIntake} />
+        <ReportCharts composition={data.composition} monthly={data.monthlyIntake} pets={data.inCare} year={data.year} />
       </div>
     </section>
   );
 }
 
-/**
- * Возраст будками: сторона растёт как корень из доли, поэтому сравниваются
- * площади. Прячется, если ни у кого из подопечных нет даты рождения.
- */
 export function YearAges({ data }: { data: YearReport }) {
-  if (data.ages.length === 0) return null;
-  const widest = Math.max(...data.ages.map((group) => group.count));
-
+  const known = data.inCare.flatMap(pet => pet.age === undefined ? [] : [{ ...pet, age: pet.age }]);
+  if (!known.length) return null;
+  const portraits = known.length <= 4 && known.every(pet => pet.photo || pet.cover);
   return (
     <section className="reports-year-ages" aria-labelledby="ages-title">
       <div className="reports-wrap">
-        <h2 id="ages-title">
-          Сколько им <span className="reports-mark">было лет</span>
-        </h2>
+        <h2 id="ages-title">Сколько им <span className="reports-mark">было лет</span></h2>
         <p className="reports-breakdown-lead">
-          Возраст <strong>на 31 декабря {data.year} года</strong>, по датам рождения из карточек.
+          Возраст на 31 декабря {data.year} года. Дата рождения есть у <strong>{known.length} из {data.inCare.length}</strong> подопечных.
         </p>
-
-        <figure className="reports-kennels">
+        <figure className="birthday">
           <ol>
-            {data.ages.map((group, index) => (
-              <li key={group.key} style={{ "--size": Math.sqrt(group.count / widest), "--i": index } as React.CSSProperties}>
-                <span className="reports-kennel" aria-hidden="true">
-                  <i className="reports-kennel-light" />
-                  <i className="reports-kennel-body" />
-                </span>
-                <b>
-                  <CountUp value={group.count} />
-                </b>
-                <span>{group.label}</span>
+            {portraits ? known.map(pet =>
+              <li key={pet.documentId}>
+                <ResilientImage src={(pet.photo || pet.cover)!} alt="" width={300} height={300} sizes="210px" />
+                <b>{pet.name}</b>
+                <span>{pet.age ? pet.age + " " + plural(pet.age,"год","года","лет") : "до года"}</span>
               </li>
-            ))}
+            ) : data.ages.map(group => <li key={group.key}>
+              <b>{group.count}</b><span>{group.label}</span>
+            </li>)}
           </ol>
         </figure>
       </div>

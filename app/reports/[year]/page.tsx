@@ -8,19 +8,21 @@ import { FinancialFlow } from "@/components/reports/financial-flow";
 import { OutcomeList } from "@/components/reports/outcome-list";
 import { ReportNeighbors } from "@/components/reports/report-neighbors";
 import { ReportOpening } from "@/components/reports/report-opening";
-import { DonationTill } from "@/components/reports/donation-till";
 import { YearAges, YearBreakdown } from "@/components/reports/year-breakdown";
 import { YearArrivals } from "@/components/reports/year-arrivals";
 import { YearHealth, YearWalkHome } from "@/components/reports/year-scenes";
 import { YearSpending } from "@/components/reports/year-spending";
-import { YearHighlights } from "@/components/reports/year-highlights";
+import { AnnualMail, YearHighlights } from "@/components/reports/annual-story";
 import { YearMoments } from "@/components/reports/year-moments";
 import { buildYearReport } from "@/lib/reports/year-report";
 import { newsService } from "@/lib/api/services/news";
 import { petStatsService } from "@/lib/api/services/pet-stats";
 import { reportsService } from "@/lib/api/services/reports";
-import { siteMediaService, type SiteMedia } from "@/lib/api/services/site-media";
 import "@/components/reports/reports.css";
+import "@/components/reports/report-paper.css";
+import "@/components/reports/story.css";
+import "@/components/reports/season.css";
+import "@/components/reports/chapters.css";
 
 function parseYear(value: string): number | undefined {
   if (!/^\d{4}$/.test(value)) return undefined;
@@ -51,23 +53,17 @@ export default async function AnnualReportPage({ params }: PageProps<"/reports/[
 
   // Лица подопечных этого года: обложка и первая плитка итогов. Если карточки
   // не пришли, страница живёт без фотографий, а не падает.
-  const [report, years, censusPets, siteMedia, news] = await Promise.all([
+  const [report, years, censusPets, news] = await Promise.all([
     loadReport(year),
     reportsService.getReportYears(),
     petStatsService.getCensusPets().catch(() => []),
-    siteMediaService.getSiteMedia().catch((): SiteMedia => ({})),
-    newsService.getNews({ limit: 100 }).then((response) => response.data).catch(() => []),
+    newsService.getNews({ limit: 100, year }).then((response) => response.data).catch(() => []),
   ]);
   if (!report) notFound();
 
   const faces = censusPets
     .filter((pet) => pet.intakeYear === year && pet.cover)
     .map((pet) => ({ src: pet.cover!, name: pet.name }));
-
-  // Обложка забирает первые кадры года, «Год коротко» следующий за ними:
-  // один и тот же портрет в двух соседних секциях читается как промах вёрстки.
-  const facesOnCover = report.coverImage ? 0 : Math.min(3, faces.length);
-  const highlightFace = faces[facesOnCover] ?? faces[0];
 
   // Все разрезы года считаются один раз, секции берут отсюда готовое.
   const data = buildYearReport(year, censusPets, news);
@@ -78,14 +74,18 @@ export default async function AnnualReportPage({ params }: PageProps<"/reports/[
   const firstYear = years.length > 0 ? years[years.length - 1] : undefined;
 
   return (
-    <div className="surface" data-page="year">
+    <div className="surface reports-page" data-page="year">
       <InnerHeader />
       <main id="main-content">
-        <ReportOpening report={report} faces={faces} video={siteMedia.heroVideo} poster={siteMedia.heroPoster} />
+        <ReportOpening
+          report={report}
+          arrivals={data.arrived.length}
+          hasHighlights={Boolean(data.arrived.length || data.inCare.length || report.financialSummary?.income !== undefined)}
+        />
 
-        <YearHighlights data={data} finance={report.financialSummary} face={highlightFace} />
+        <YearHighlights data={data} finance={report.financialSummary} />
 
-        <YearMoments news={data.news} archive={news} year={report.year} />
+        <YearMoments news={data.news} year={report.year} />
 
         <YearArrivals data={data} />
 
@@ -108,7 +108,7 @@ export default async function AnnualReportPage({ params }: PageProps<"/reports/[
           face={faces[0]}
         />
 
-        <DonationTill year={report.year} finance={report.financialSummary} />
+        <AnnualMail year={report.year} finance={report.financialSummary} />
 
         <YearSpending year={report.year} finance={report.financialSummary} />
 

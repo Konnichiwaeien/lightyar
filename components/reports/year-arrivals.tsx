@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ResilientImage } from "@/components/ui/resilient-image";
 import Link from "next/link";
 import type { YearReport } from "@/lib/reports/year-report";
 import { plural } from "@/lib/reports/shelter-scales";
@@ -34,7 +34,7 @@ export function YearArrivals({ data }: { data: YearReport }) {
               <Link href={`/pets/${pet.slug || pet.documentId}`} className="reports-arrival">
                 <span className="reports-arrival-frame">
                   {pet.cover || pet.photo ? (
-                    <Image src={(pet.cover || pet.photo)!} alt="" fill sizes="(max-width: 700px) 45vw, 20vw" />
+                    <ResilientImage src={(pet.cover || pet.photo)!} alt="" fill sizes="(max-width: 700px) 45vw, 20vw" />
                   ) : (
                     <i aria-hidden="true">{pet.name.slice(0, 1)}</i>
                   )}

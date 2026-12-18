@@ -36,6 +36,7 @@ export interface Composition {
   medium: number;
   small: number;
   sterilized: number;
+  notSterilized: number;
   /** Пол не указан: обычно помёт, записанный одной карточкой */
   unsexed: number;
   total: number;
@@ -110,6 +111,7 @@ export function buildComposition(pets: CensusPet[]): Composition {
     medium: count((pet) => pet.size === "medium"),
     small: count((pet) => pet.size === "small"),
     sterilized: count((pet) => pet.sterilized === true),
+    notSterilized: count((pet) => pet.sterilized === false),
     unsexed: count((pet) => pet.sex !== "female" && pet.sex !== "male"),
     total: pets.length,
   };

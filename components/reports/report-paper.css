@@ -1,0 +1,247 @@
+/* Листы внутри бумажного альбома. Палитра и фон подвала остаются общими с каталогом. */
+.reports-page.surface {
+  --section-gap: clamp(36px, 4vw, 56px);
+  --block-gap: clamp(20px, 2.2vw, 30px);
+  --stationery: #fffaf0;
+  --print: #efe4cf;
+  --stack-shadow: 0 2px 2px #58391a20, 0 9px 18px -8px #57371235;
+  --r-md: 16px;
+  --r-lg: 20px;
+}
+.reports-page main { background: transparent; }
+.reports-page .reports-scales,
+.reports-page .reports-moments,
+.reports-page .reports-year-moments,
+.reports-page .reports-outcomes {
+  position: relative;
+  padding-block: var(--section-gap);
+  background: var(--print);
+}
+.reports-page :is(.reports-scales, .reports-year-moments, .reports-outcomes, .reports-money)::before,
+.reports-page :is(.reports-scales, .reports-year-moments, .reports-outcomes)::after {
+  content: "";
+  position: absolute;
+  inset: -14px 0 auto;
+  height: 28px;
+  z-index: 1;
+  background: inherit;
+  mask: var(--tear);
+  pointer-events: none;
+}
+.reports-page :is(.reports-scales, .reports-year-moments, .reports-outcomes)::after {
+  top: auto;
+  bottom: -14px;
+  scale: -1;
+}
+@media (min-width: 930px) {
+  .reports-page :is(.reports-total, .reports-arrivals, .reports-charts) > .reports-wrap:first-child:has(h2 + p) {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    column-gap: 4%;
+    align-items: center;
+  }
+  .reports-page :is(.reports-total, .reports-arrivals, .reports-charts) .reports-wrap > h2:has(+ p) {
+    margin-bottom: var(--block-gap);
+  }
+  .reports-page .reports-arrivals-grid {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+}
+.reports-page .reports-year-moments {
+  background: url("/reports/studio/herbarium.svg") center / 350px, #efe6d2;
+}
+.reports-page .reports-year-ages { background: transparent; }
+@media (min-width: 900px) {
+  .reports-page .reports-year-ages .reports-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0 6%;
+    align-items: center;
+  }
+  .reports-page .reports-scales h2 { grid-column: 1 / -1; max-width: none; }
+  .reports-page .reports-year-ages h2 { align-self: end; }
+  .reports-page .reports-year-ages p { align-self: start; }
+  .reports-page .reports-year-ages figure { grid-area: 1 / 2 / 3; margin: 0; }
+}
+.reports-page.surface .reports-charts {
+  background: var(--stationery);
+  margin: 0;
+  padding-block: var(--section-gap);
+}
+.reports-page .reports-health { padding-bottom: var(--section-gap); }
+
+/* Снимки, контактные листы и бумажные вкладыши. */
+.reports-page .reports-year-moments > .reports-wrap {
+  position: relative;
+}
+@media (min-width: 740px) {
+  .reports-page .reports-year-moments > .reports-wrap::after {
+    content: "";
+    position: absolute;
+    top: -25px;
+    right: 7%;
+    width: 23%;
+    height: 175px;
+    background: url("/reports/studio/camera.webp") center / contain no-repeat;
+    rotate: 8deg;
+    filter: drop-shadow(0 6px 5px #56402d33);
+  }
+  .reports-page .reports-year-moments :is(h2,p) { max-width: 70%; }
+}
+.reports-page .reports-year-moments-grid {
+  gap: clamp(6px, .9vw, 14px);
+  margin: var(--block-gap) auto 0;
+  width: min(100% - 32px, 1536px);
+}
+
+.reports-page .reports-year-moments-grid li {
+  border-radius: 3px;
+  border: clamp(4px, .55vw, 9px) solid #fffef9;
+  box-shadow: var(--stack-shadow);
+}
+.reports-page .reports-arrivals-grid {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px 1.5%;
+}
+.reports-page .reports-arrivals-grid li { width: 13%; }
+.reports-page .reports-arrival {
+  padding: clamp(5px, .7vw, 10px);
+  background: #fffcf6;
+  box-shadow: var(--stack-shadow);
+  border-radius: 3px;
+  rotate: -2deg;
+  gap: 3px;
+  text-align: center;
+  height: 100%;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.reports-page .reports-arrivals-grid li:nth-child(even) a { rotate: 2.5deg; }
+.reports-page .reports-arrivals-grid li:nth-child(3n) a { rotate: .75deg; }
+.reports-page .reports-arrival .reports-arrival-frame { border-radius: 2px; margin-bottom: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .reports-page .reports-arrival { transition: translate .22s ease-out, rotate .22s ease-out, scale .2s ease-out; }
+  .reports-page .reports-arrivals-grid li a:is(:hover, :focus-visible) { rotate: 0deg; translate: 0 -5px; }
+  .reports-page .reports-arrival:active { scale: .97; }
+}
+@media (max-width: 960px) {
+  .reports-page .reports-arrivals-grid li { width: 18.7%; }
+}
+@media (max-width: 650px) {
+  .reports-page .reports-arrivals-grid li { width: 32%; }
+  .reports-page .reports-arrival b { font-size: .88rem; }
+  .reports-page .reports-arrival small { font-size: .72rem; }
+}
+.reports-page .reports-health-stage {
+  position: relative;
+  isolation: isolate;
+}
+.reports-page .reports-health-stage::before {
+  content: "";
+  position: absolute;
+  inset: auto 3% 6% auto;
+  width: 44%;
+  aspect-ratio: 2;
+  background: url("/reports/studio/garden.webp") 100% 78% / 42% auto no-repeat,
+              radial-gradient(ellipse 50% 20% at 50% 82%, #d2b17970, transparent);
+  z-index: -1;
+}
+@media (max-width: 860px) {
+  .reports-page .reports-health-stage::before { width: min(94%, 490px); right: 50%; translate: 50% 0; bottom: -1%; }
+}
+/* Лучи позади миски, отдельно от движущихся монет. */
+.reports-page .reports-till { margin: 0; }
+.reports-page .reports-till .reports-till-sticky {
+  background: radial-gradient(ellipse at 70% 50%, #ffe1a0, #fff1d2 68%);
+  overflow: clip;
+}
+.reports-page .reports-till-scene::before,
+.reports-page .reports-money .reports-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -25% -25% -45%;
+  background: url("/reports/studio/engraving.svg") center / contain no-repeat;
+  mask: radial-gradient(closest-side, #000 30%, transparent 98%);
+  pointer-events: none;
+}
+.reports-page .reports-spending { background: var(--stationery); padding-bottom: var(--section-gap); }
+.reports-page .reports-archive { background: var(--paper); padding-bottom: var(--section-gap); }
+.reports-page .reports-money { position: relative; margin: 0; }
+.reports-page .reports-money .reports-wrap {
+  position: relative;
+  isolation: isolate;
+}
+.reports-page .reports-money .reports-wrap::after,
+.reports-page .reports-money .reports-wrap::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 2% 0 auto;
+  width: 32%;
+  pointer-events: none;
+}
+.reports-page .reports-money .reports-wrap::after {
+  background: url("/reports/studio/bank.webp") center / contain no-repeat;
+  rotate: 5deg;
+}
+.reports-page .reports-money .reports-wrap::before { inset: -12% 0 -12% auto; width: 37%; }
+.reports-page .reports-money :is(h2, .reports-flow, .reports-money-note) { max-width: min(66%, 820px); }
+.reports-page .reports-docs .reports-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 5%;
+}
+.reports-page .reports-docs h2 { font-size: clamp(30px, 3.2vw, 46px); margin: 0; }
+.reports-page .reports-docs h2::after {
+  content: "";
+  display: block;
+  width: 45%;
+  aspect-ratio: 1.42;
+  margin-top: 8px;
+  background: url("/reports/studio/letter.webp") center / contain no-repeat;
+  rotate: -8deg;
+}
+@media (max-width: 900px) {
+  .reports-page .reports-money :is(h2, .reports-flow, .reports-money-note) { max-width: 100%; }
+  .reports-page .reports-money h2 { width: 70%; min-height: 23vw; align-content: center; }
+  .reports-page .reports-money .reports-wrap::after,
+  .reports-page .reports-money .reports-wrap::before { height: 26vw; top: -1vw; width: 30%; }
+  .reports-page .reports-docs .reports-wrap { display: block; }
+  .reports-page .reports-docs h2 {
+    position: relative;
+    margin-bottom: 24px;
+    max-width: none;
+    padding-right: 28%;
+    min-height: 18vw;
+    align-content: center;
+  }
+  .reports-page .reports-docs h2::after { position: absolute; width: 26%; right: 3%; top: 0; }
+}
+
+/* Следы ведут к папке с отчётом и к снимкам. */
+@media (min-width: 930px) {
+  .reports-page .reports-section-head {
+    background: url("/reports/studio/track.svg") 97% center / 28% auto no-repeat;
+  }
+}
+.reports-page .reports-dynamics { background: var(--print); }
+@media (max-width: 700px) {
+  .reports-page .reports-doc-badge { width: 36px; height: 36px; }
+  .reports-page .reports-doc-badge .reports-pic { width: 18px; height: 18px; }
+  .reports-page .reports-doc { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 16px; gap: 12px; }
+}
+@media (max-width: 860px) {
+  .reports-page .reports-till { padding: 0; }
+  .reports-page .reports-till .reports-till-sticky { padding-block: 0 var(--section-gap); }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) {
+  .reports-page .reports-till .reports-till-scene { margin-top: -13%; }
+}
+.reports-page .reports-curve-axis { font-size: .63rem; letter-spacing: 0; }
+@media (min-width: 740px) and (max-width: 800px), (min-width: 1140px) and (max-width: 1199px) {
+  .reports-page .reports-curve-axis span:nth-child(even) { visibility: hidden; }
+}

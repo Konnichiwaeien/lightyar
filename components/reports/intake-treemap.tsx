@@ -2,54 +2,49 @@ import Image from "next/image";
 import type { PetStats } from "@/lib/reports/pet-stats";
 import type { CensusPet } from "@/lib/api/services/pet-stats";
 
-/**
- * Итог за всё время, разложенный по годам поступления.
- *
- * Ширины колонок заданы в fr пропорционально числу поступивших, а высота у всех
- * плиток одна — поэтому площадь плитки равна показателю не приблизительно, а точно.
- * Разрез по статусу для этой роли не годится: доли 91/9 вырождают картинку в одну плитку.
- */
-export function IntakeTreemap({ stats, pets }: { stats: PetStats; pets: CensusPet[] }) {
-  const years = stats.years.filter((slice) => slice.intake > 0);
-  if (years.length === 0) return null;
+import { ArrowUpRightIcon as ArrowUpRight } from "@/components/icons/ui";
+import { plural } from "@/lib/reports/shelter-scales";
 
-  const columns = years.map((slice) => `${slice.intake}fr`).join(" ");
+const portraits = [
+  ["Сильвия", "/pets/cutout-silviya-hd.webp"],
+  ["Серкан", "/pets/cutout-serkan.webp"],
+  ["Тиша", "/reports/pets/tisha.webp"],
+] as const;
 
-  const photoForYear = (year: number) =>
-    pets.find((pet) => pet.intakeYear === year && pet.cover)?.cover;
+export function IntakeTreemap({ stats, pets, publishedYears }: { stats: PetStats; pets: CensusPet[]; publishedYears: number[] }) {
+  const years = stats.years.filter(slice => slice.intake > 0);
+  if (!years.length) return null;
+  const columns = years.map(slice => `${slice.intake}fr`).join(" ");
 
   return (
-    <div className="reports-treemap-host">
-      <ol className="reports-treemap" style={{ gridTemplateColumns: columns }}>
-        {years.map((slice) => {
-          const photo = photoForYear(slice.year);
+    <div className="intake-years">
+      <ol className="intake-line">
+        {years.map(slice => {
+          const group = pets.filter(pet => pet.intakeYear === slice.year);
+          const portrait = portraits.find(([name]) => group.some(pet => pet.name === name));
+          const photo = group.find(pet => pet.cover);
+          const available = publishedYears.includes(slice.year);
+          const Entry = available ? "a" : "div";
           return (
-            <li key={slice.year} style={{ display: "contents" }}>
-              {/* вес несёт пропорцию в столбик: на узком экране высота заменяет ширину */}
-              <a
-                className="reports-tile"
-                href={`/reports/${slice.year}`}
-                style={{ "--tile-weight": slice.intake } as React.CSSProperties}
-              >
-                {photo ? (
-                  <Image
-                    src={photo}
-                    alt={`Подопечный, попавший в фонд в ${slice.year} году`}
-                    fill
-                    sizes="(max-width: 900px) 100vw, 50vw"
-                    style={{ objectFit: "cover" }}
-                  />
-                ) : null}
-                <span className="reports-tile-body">
-                  <b className="reports-num">{slice.intake}</b>
-                  <span>поступили за {slice.year} год</span>
+            <li key={slice.year}>
+              <Entry href={available ? `/reports/${slice.year}` : undefined}>
+                <span className="intake-portrait">
+                  {portrait ? <Image src={portrait[1]} alt={portrait[0]} fill unoptimized />
+                    : photo && <Image className="intake-fallback" src={photo.cover!} alt={photo.name} fill sizes="30vw" />}
                 </span>
-              </a>
+                <span className="intake-data">
+                  <span>{slice.year} год{available && <ArrowUpRight aria-label="Открыть отчёт" size={18} />}</span>
+                  <b>{slice.intake}</b>
+                  <small>{plural(slice.intake,"питомец","питомца","питомцев")}</small>
+                </span>
+              </Entry>
             </li>
           );
         })}
       </ol>
-
+      <div className="reports-treemap" aria-hidden="true" style={{ gridTemplateColumns: columns }}>
+        {years.map(slice => <i key={slice.year} />)}
+      </div>
     </div>
   );
 }

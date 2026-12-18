@@ -49,7 +49,7 @@ export interface CensusPet {
   /** Полные даты нужны графику: по ним считаются кварталы */
   intakeDate?: string;
   adoptedAt?: string;
-  /** Дата рождения есть у всех карточек: по ней строится шкала возраста */
+  /** Возрастные группы учитывают только карточки с датой рождения */
   birthDate?: string;
   sex?: string;
   size?: string;
@@ -91,16 +91,20 @@ interface StrapiCensusPet extends PetStatsInput {
   }[] | null;
 }
 
+// В старом импорте к пяти кошачьим анкетам привязаны чужие кадры,
+// включая чек. Отсеиваем конкретные файлы во всех размерах только в отчётах.
+// Новые фото из CMS появятся автоматически, сами анкеты остаются в статистике.
+const mismatchedCatPhoto = /_(?:3a60067f66|8d8968b87a|ea57eeef4c|5300d509da|86d8c51cc5|b1c59ae094|d915f8e23f|a9281961cd|e07f7c5a4f|75534049b2|0358ef4189|a628b20bf1)\./;
+
 export class PetStatsService extends StrapiClient {
   /**
-   * Сводка по всем подопечным. Отчётность обновляется редко, поэтому кэш
-   * держится час: постоянно пересчитывать 79 карточек на каждый визит незачем.
+   * Сводка по всем подопечным. Обновляем с той же частотой, что и ленту новостей.
    */
   async getPetStats({ throwOnError = false } = {}): Promise<PetStats> {
     try {
       const response = await this.fetchJson<StrapiResponseCollection<PetStatsInput>>(
         `/pets?${STATS_QUERY}`,
-        { next: { revalidate: 3600 } },
+        { next: { revalidate: 60 } },
       );
       return buildPetStats(response.data || []);
     } catch (error) {
@@ -118,10 +122,13 @@ export class PetStatsService extends StrapiClient {
     try {
       const response = await this.fetchJson<StrapiResponseCollection<StrapiCensusPet>>(
         `/pets?${CENSUS_QUERY}`,
-        { next: { revalidate: 3600 } },
+        { next: { revalidate: 60 } },
       );
       return (response.data || []).map((pet) => {
-        const first = pet.photos?.[0];
+        const photos = (pet.photos ?? []).filter(photo =>
+          pet.type !== "cat" || !mismatchedCatPhoto.test(photo.url ?? photo.formats?.thumbnail?.url ?? "")
+        );
+        const first = photos[0];
         const source = first?.formats?.thumbnail?.url || first?.formats?.small?.url || first?.url;
         // Плитка бывает шире 600px, и превью на ней расплывалось.
         const large = first?.formats?.large?.url || first?.formats?.medium?.url || first?.url;
@@ -142,8 +149,8 @@ export class PetStatsService extends StrapiClient {
           size: pet.size ?? undefined,
           sterilized: pet.sterilized ?? undefined,
           weight: parseWeight(pet.weight),
-          photoCount: pet.photos?.length ?? 0,
-          gallery: (pet.photos ?? []).flatMap((photo) => {
+          photoCount: photos.length,
+          gallery: photos.flatMap((photo) => {
             const format = photo.formats?.large ?? photo.formats?.medium;
             const url = format?.url ?? photo.url;
             const width = format?.width ?? photo.width;

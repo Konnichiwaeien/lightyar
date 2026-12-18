@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="156" viewBox="0 0 430 156">
+  <defs><g id="paw" fill="#916929" stroke="none">
+   <path d="M-9 5C-3-7 3-7 9 5Q15 16 3 12Q0 11-3 12Q-15 16-9 5"/>
+   <ellipse rx="3.6" ry="5.6" cx="-5" cy="-11" transform="rotate(-9 -5 -11)"/>
+   <ellipse rx="3.6" ry="5.6" cx="5" cy="-11" transform="rotate(8 5 -11)"/>
+   <ellipse rx="3.4" ry="5" cx="-13" cy="-3" transform="rotate(-26 -13 -3)"/>
+   <ellipse rx="3.4" ry="5" cx="13" cy="-3" transform="rotate(26 13 -3)"/>
+  </g></defs>
+  <g opacity=".23">
+    <use href="#paw" transform="translate(24 125) rotate(72) scale(.8)"/>
+    <use href="#paw" transform="translate(67 88) rotate(56) scale(.94)"/>
+    <use href="#paw" transform="translate(130 93) rotate(76)"/>
+    <use href="#paw" transform="translate(181 58) rotate(77) scale(.97)"/>
+    <use href="#paw" transform="translate(251 82) rotate(106) scale(.94)"/>
+    <use href="#paw" transform="translate(313 52) rotate(81) scale(1.07)"/>
+    <use href="#paw" transform="translate(364 61) rotate(62)"/>
+    <use href="#paw" transform="translate(404 22) rotate(34) scale(.85)"/>
+  </g>
+</svg>
