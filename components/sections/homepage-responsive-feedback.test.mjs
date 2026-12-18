@@ -22,20 +22,19 @@ test("screenshot feedback remains encoded in the homepage sections", async () =>
   ]);
 
   assert.match(hero, /hero-actions/);
-  assert.match(hero, /hero-actions__play/);
-  assert.match(hero, /hero-actions__secondary-group/);
+  const cover = await read("./hero-section.css");
+  assert.match(hero, /href="#donate"/);
+  assert.match(hero, /href="#pets"/);
   assert.match(hero, /HeartHandshake/);
   assert.match(hero, /PawPrint/);
   assert.match(hero, /hero-action__icon/);
-  assert.match(globals, /\.hero-actions\s*\{[\s\S]*?display:\s*flex/);
-  assert.match(globals, /\.hero-actions\s*\{[\s\S]*?justify-content:\s*flex-start/);
-  assert.match(globals, /@media \(min-width: 48rem\)[\s\S]*?\.hero-actions\s*\{[\s\S]*?justify-content:\s*flex-end/);
-  assert.doesNotMatch(globals, /\.hero-actions\s*\{[^}]*justify-content:\s*center/);
-  assert.match(globals, /\.hero-actions__play\s*\{[\s\S]*?inline-size:\s*2\.75rem/);
-  assert.match(globals, /\.hero-actions__secondary-group\s*\{[\s\S]*?display:\s*inline-flex/);
-  assert.doesNotMatch(globals, /\.hero-action--primary\s*\{[^}]*flex:\s*1\s+0\s+100%/);
+  assert.match(hero, /Приостановить анимацию/);
+  assert.match(cover, /\.hero-actions\s*\{[^}]*display:\s*flex[^}]*justify-content:\s*center/);
+  assert.match(cover, /\.hero-motion\s*\{[^}]*width: 44px;[^}]*height: 44px/);
+  assert.match(cover, /data-paused="true"[\s\S]*?animation: none/);
+  assert.doesNotMatch(cover, /\.hero-action--primary\s*\{[^}]*flex:\s*1\s+0\s+100%/);
   assert.doesNotMatch(about, /ABOUT_MOMENTS|about-moments/);
-  assert.match(about, /text-\[#F5A623\][^\n]*>большое/);
+  assert.match(about, /text-\[#a45109\][^\n]*>большое/);
   assert.match(about, /about-panorama/);
   assert.match(about, /about-stat__portrait/);
   assert.match(about, /about-section/);
@@ -265,8 +264,9 @@ test("approved homepage copy is present without changing dynamic animal counts",
   assert.match(tiers, /Пополнит запас корма/);
   assert.match(needs, /Что нужно подопечным/);
   assert.match(needs, /покажем в отчёте, кому она помогла/);
+  assert.match(volunteer, /href="https:\/\/vk\.com\/im\?sel=-228082117"/);
   assert.match(volunteer, /Можно приехать погулять с собаками/);
-  assert.match(news, /Новости <span className="italic text-amber-500">«Светлого»<\/span>/);
+  assert.match(news, /Новости <span className="italic text-\[#a45109\]">«Светлого»<\/span>/);
   assert.match(footer, /Даём им временный дом и уход/);
   assert.match(footer, /Ответим, как только сможем/);
 
@@ -417,7 +417,7 @@ test("latest mobile polish tightens the wishlist, centers volunteer marks, and r
 
   assert.doesNotMatch(footer, /Наш Telegram канал|Наша группа ВКонтакте/);
   assert.equal((footer.match(/<VKIcon/g) || []).length, 1);
-  assert.match(footer, /className="space-y-2"[\s\S]*?Написать нам в ВК[\s\S]*?className="[^"]*mt-5/);
+  assert.match(footer, /className="footer-contact"[\s\S]*?className="footer-vk"[\s\S]*?Написать в ВК[\s\S]*?<FoundationFiles\b[^>]*\/>/);
 });
 
 test("new browser annotations refine about, section backgrounds, donation spacing, and volunteering", async () => {

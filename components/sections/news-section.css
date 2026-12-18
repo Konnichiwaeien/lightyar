@@ -1,0 +1,80 @@
+.home-news {
+  position: relative;
+  padding: clamp(80px, 6vw, 94px) clamp(18px, 4vw, 48px);
+  color: #24231f;
+  background: #e8e4dc;
+  font-family: var(--font-golos);
+}
+
+.home-news-heading { margin-bottom: clamp(26px, 3.2vw, 48px); }
+.home-news-heading h2 {
+  font: 670 clamp(34px, 4.7vw, 66px)/1.08 var(--font-golos);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.home-news-heading h2 span {
+  font: italic 550 1.05em/1.1 var(--font-playfair);
+  color: #a45109;
+}
+.home-news-heading p {
+  margin-top: 16px;
+  max-width: 39em;
+  color: #554f45;
+  font-size: clamp(16px, 1.34vw, 19px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.home-news .news-swiper { padding-block: 8px 44px; }
+.news-swiper .swiper-slide { height: auto; }
+.news-swiper .swiper-pagination {
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+}
+.news-swiper .swiper-pagination-bullet {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 !important;
+  opacity: 1;
+  background: none;
+}
+.news-swiper .swiper-pagination-bullet::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 10px;
+  background: #968e81;
+  transition: transform .2s ease-out;
+}
+.news-swiper .swiper-pagination-bullet-active::before {
+  background: #ed9100;
+  transform: scaleX(2.1);
+}
+
+.home-news-more { display: flex; justify-content: center; margin-top: clamp(20px, 3.2vw, 48px); }
+.home-news-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 clamp(20px, 2.2vw, 32px);
+  min-height: 52px;
+  border: 1px solid #24231f52;
+  border-radius: 32px;
+  font-size: clamp(14px, 1.4vw, 17px);
+  font-weight: 550;
+  transition: transform .16s ease-out, background-color .22s ease-out, border-color .22s ease-out;
+}
+.home-news-link:hover { background: #f59e0b; border-color: #f59e0b; }
+.home-news-link:focus-visible, .news-swiper .swiper-pagination-bullet:focus-visible {
+  outline: 2px solid #924803;
+  outline-offset: 3px;
+}
+.news-swiper .swiper-pagination-bullet:focus-visible { outline-offset: -2px; }
+.home-news-link:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .home-news *,.home-news *::before { transition: none !important; }
+  .home-news-link:active { transform: none; }
+}

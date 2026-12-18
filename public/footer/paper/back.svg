@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 264">
+<defs><linearGradient id="lining" x2="0" y2="1"><stop stop-color="#f8c46a"/><stop offset="1" stop-color="#b35c17"/></linearGradient><pattern id="dot" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.5" fill="#ffefbe" opacity=".48"/></pattern>
+<filter id="fibres" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"/>
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+  <feComposite in2="SourceGraphic" operator="in"/>
+  <feBlend in2="SourceGraphic" mode="multiply"/>
+</filter></defs>
+<g filter="url(#fibres)">
+<path fill="#d29041" d="M4 135 167 43Q180 36 193 43L356 135 354 254Q354 260 348 260H12Q5 260 5 254Z"/>
+<path fill="#ffe5ae" d="M4 133 165 40Q180 32 195 40L356 133 350 241H8Z"/>
+<path id="inside" fill="url(#lining)" d="M10 135 166 47Q180 40 194 47L350 135 348 244H11Z"/>
+<path fill="url(#dot)" d="M10 135 166 47Q180 40 194 47L350 135 348 244H11Z"/>
+</g>
+</svg>

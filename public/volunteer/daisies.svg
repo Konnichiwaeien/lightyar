@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 318">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0Q-43-42-4-112Q44-77 0 0" fill="#536136"/>
+      <path d="M0 0Q-43-42-4-112L-1-57Z" fill="#8d9b59"/>
+      <path d="M0 0-5-70-4-112 2-51Z" fill="#b3b677"/>
+    </g>
+    <g id="petal">
+      <path d="M0 0Q-22-21-19-47L-10-60 7-63 17-52 16-33Z" fill="#fffcf0"/>
+      <path d="M0 0-1-61 7-63 17-52 16-33Z" fill="#efdfbc"/>
+    </g>
+    <g id="flower">
+      <use href="#petal" transform="rotate(0) scale(1 1)"/>
+      <use href="#petal" transform="rotate(40) scale(1 0.9)"/>
+      <use href="#petal" transform="rotate(80) scale(1 0.98)"/>
+      <use href="#petal" transform="rotate(120) scale(1 1.04)"/>
+      <use href="#petal" transform="rotate(160) scale(1 0.96)"/>
+      <use href="#petal" transform="rotate(200) scale(1 1)"/>
+      <use href="#petal" transform="rotate(240) scale(1 0.9)"/>
+      <use href="#petal" transform="rotate(280) scale(1 0.98)"/>
+      <use href="#petal" transform="rotate(320) scale(1 1.04)"/>
+      <path fill="#ce711b" d="M-20 1-15-13 0-19 16-10 19 6 8 20-8 19Z"/>
+      <path fill="#ffb01d" d="M-20-2-14-15 1-21 16-12 18 2 7 14-9 15Z"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#505936" stroke-width="6">
+    <path d="M122 314Q126 188 63 77M119 257Q145 210 194 171M142 293Q204 225 257 231"/>
+  </g>
+  <use href="#leaf" transform="translate(87 132) rotate(-24) scale(1.13)"/>
+  <use href="#leaf" transform="translate(102 170) rotate(17) scale(1.03)"/>
+  <use href="#leaf" transform="translate(115 212) rotate(-61) scale(1.18)"/>
+  <use href="#leaf" transform="translate(123 280) rotate(-78) scale(1.25)"/>
+  <use href="#leaf" transform="translate(121 278) rotate(30) scale(.87)"/>
+  <use href="#leaf" transform="translate(149 290) rotate(76) scale(1.16)"/>
+  <use href="#leaf" transform="translate(148 287) rotate(103) scale(.87 .82)"/>
+  <use href="#flower" transform="translate(200 155) rotate(-9) scale(1.14)"/>
+  <use href="#flower" transform="translate(270 230) rotate(13) scale(.69)"/>
+</svg>

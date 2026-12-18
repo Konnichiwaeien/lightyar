@@ -11,7 +11,6 @@ const expectedAssets = [
   "/about/moment-3.jpg",
   "/donate/companion.jpg",
   "/volunteer/walk.jpg",
-  "/texture/paper-grain.png",
 ];
 const viewports = [
   { name: "320", width: 320, height: 700 },
@@ -119,7 +118,6 @@ try {
       const volunteer = document.querySelector("#volunteer");
       const volunteerTitle = volunteer?.querySelector("h2");
       const volunteerLink = volunteer?.querySelector("a");
-      const grain = document.querySelector(".film-grain");
 
       return {
         pageWidth: document.documentElement.scrollWidth,
@@ -138,9 +136,8 @@ try {
         volunteer: toRect(volunteer),
         volunteerTitle: toRect(volunteerTitle),
         volunteerLink: toRect(volunteerLink),
-        grainImage: grain ? getComputedStyle(grain).backgroundImage : "",
-        grainOpacity: grain ? getComputedStyle(grain).opacity : "",
-        grainDisplay: grain ? getComputedStyle(grain).display : "",
+        hasPaperOverlay: Boolean(document.querySelector(".film-grain")) ||
+          performance.getEntriesByType("resource").some(entry => entry.name.includes("paper-grain.png")),
         contentText: [
           document.querySelector("#about")?.textContent,
           document.querySelector("#donate")?.textContent,
@@ -221,9 +218,7 @@ try {
         metrics.volunteerLink.right <= metrics.volunteer.right,
       `${viewport.name}: volunteer CTA escapes the scene`,
     );
-    assert.match(metrics.grainImage, /paper-grain\.png/);
-    assert.equal(metrics.grainOpacity, "0.04");
-    assert.equal(metrics.grainDisplay, viewport.reducedMotion ? "none" : "block");
+    assert.equal(metrics.hasPaperOverlay, false);
 
     if (viewport.name === "1440") regularDesktopText = metrics.contentText;
     if (viewport.reducedMotion) {

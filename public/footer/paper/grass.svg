@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 90">
+  <filter id="fibres" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+    <feComposite in2="SourceGraphic" operator="in"/>
+    <feBlend in2="SourceGraphic" mode="multiply"/>
+  </filter>
+  <g filter="url(#fibres)">
+    <path fill="#92934d" d="M7 72L19 35 38 43 26 18 55 38 78 24 99 32 127 26 143 28 134 14 159 24 162 9 172 23 227 24 318 17 328 0 334 16 350 10 349 18 399 21 413 16 434 25 453 8 451 33 481 15 477 43 495 67Q364 91 7 72"/>
+    <path fill="#b9bb73" d="M10 62Q74 19 181 28L268 37 353 26 391 29 448 38 488 65 457 75 331 79 175 85 61 79Z"/>
+    <path fill="#dbca8d" d="M25 67Q121 69 189 53C304 24 397 42 478 69L388 80 275 85 122 82Z"/>
+    <path fill="#98a358" d="M77 54 68 33 88 47 81 25 98 51 115 38 103 58ZM355 61 344 40 359 51 362 37 366 51 386 42 368 63Z"/>
+  </g>
+</svg>

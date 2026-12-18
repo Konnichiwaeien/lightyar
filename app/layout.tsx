@@ -35,10 +35,7 @@ export const metadata: Metadata = {
   },
 };
 
-import { MenuOverlay } from "@/components/layout/menu-overlay";
 import { Footer } from "@/components/sections/footer";
-import { CursorProvider } from "@/components/ui/cursor-context";
-import { CustomCursor } from "@/components/ui/custom-cursor";
 import { SmoothScroll } from "@/components/ui/smooth-scroll";
 
 export default function RootLayout({
@@ -51,20 +48,16 @@ export default function RootLayout({
         <link rel="preload" href="/fonts/47f136985ef5b5cb-s.p.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="min-h-screen overflow-x-hidden">
-        <CursorProvider>
-          <SmoothScroll>
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:text-black focus:px-6 focus:py-3 focus:rounded-full focus:shadow-lg focus:font-bold focus:uppercase focus:tracking-widest focus:text-xs focus:ring-2 focus:ring-amber-500 focus:outline-hidden"
-            >
-              Перейти к основному контенту
-            </a>
-            <CustomCursor />
-            {children}
-            <Footer />
-            <MenuOverlay />
-          </SmoothScroll>
-        </CursorProvider>
+        <SmoothScroll>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:text-black focus:px-6 focus:py-3 focus:rounded-full focus:shadow-lg focus:font-bold focus:uppercase focus:tracking-widest focus:text-xs focus:ring-2 focus:ring-amber-500 focus:outline-hidden"
+          >
+            Перейти к основному контенту
+          </a>
+          {children}
+          <Footer />
+        </SmoothScroll>
       </body>
     </html>
   );

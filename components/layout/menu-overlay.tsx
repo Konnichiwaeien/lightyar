@@ -1,193 +1,205 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { useLenis } from "@/components/ui/smooth-scroll";
+import { usePathname, useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
+import { FoundationIcon, PetsIcon, CampaignsIcon, VolunteersIcon, NewsIcon, ReportsIcon } from "@/components/icons/brand";
+import { onIconEnter } from "@/components/icons/icon-button";
+import { HelpAction } from "@/components/icons/help-action";
+import { ArrowUpRightIcon as ArrowUpRight, HomeIcon } from "@/components/icons/ui";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { MenuButton } from "@/components/ui/menu-button";
+import { useLenis } from "@/components/ui/smooth-scroll";
+import "./site-header.css";
 
 const MENU_ITEMS = [
-  { label: "Главная", href: "/" },
-  { label: "О фонде", href: "/about" },
-  { label: "Отчётность", href: "/reports" },
-  { label: "Сборы", href: "/campaigns" },
-  { label: "Волонтеры", href: "/#volunteer" },
-  { label: "Питомцы", href: "/pets" },
-  { label: "Новости", href: "/news" },
+  { label: "Главная", href: "/", Icon: HomeIcon },
+  { label: "О фонде", href: "/about", Icon: FoundationIcon },
+  { label: "Питомцы", href: "/pets", Icon: PetsIcon },
+  { label: "Сборы", href: "/campaigns", Icon: CampaignsIcon },
+  { label: "Волонтёры", href: "/#volunteer", Icon: VolunteersIcon },
+  { label: "Новости", href: "/news", Icon: NewsIcon },
+  { label: "Отчёты", href: "/reports", Icon: ReportsIcon },
 ];
 
-export function MenuOverlay() {
-  const [isOpen, setIsOpen] = useState(false);
-  const savedScrollYRef = useRef(0);
-  const lockedPageRef = useRef<string | null>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+  const path = usePathname();
+  const router = useRouter();
+  const reduce = useReducedMotion();
+  const [leaving, setLeaving] = useState(false);
+  const destination = useRef<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
   const { getLenis } = useLenis();
 
-  const open = useCallback(() => setIsOpen(true), []);
-  const close = useCallback(() => setIsOpen(false), []);
-
   useEffect(() => {
-    window.addEventListener("open-menu", open);
-    return () => window.removeEventListener("open-menu", open);
-  }, [open]);
-
-  // Professional scroll lock: Lenis stop + body position:fixed
-  useEffect(() => {
-    if (isOpen) {
-      const scrollY = window.scrollY;
-      savedScrollYRef.current = scrollY;
-      lockedPageRef.current = window.location.pathname;
-      // Stop Lenis via React Context
-      getLenis()?.stop();
-      // Lock body scroll
-      document.body.style.position = "fixed";
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.left = "0";
-      document.body.style.right = "0";
-      document.body.style.overflow = "hidden";
-    } else {
-      if (lockedPageRef.current === null) return;
-      const samePage = lockedPageRef.current === window.location.pathname;
-      lockedPageRef.current = null;
-      const savedY = savedScrollYRef.current;
-      // Unlock body
-      document.body.style.position = "";
-      document.body.style.top = "";
-      document.body.style.left = "";
-      document.body.style.right = "";
-      document.body.style.overflow = "";
-      // Restore scroll position
-      if (samePage) window.scrollTo({ top: savedY, behavior: "instant" });
-      // Restart Lenis via React Context
-      getLenis()?.start();
-      getLenis()?.resize();
-      getLenis()?.scrollTo(samePage ? savedY : window.scrollY, { immediate: true, force: true });
-    }
-  }, [isOpen, getLenis]);
-
-  // Keep keyboard and assistive-technology navigation inside the open dialog.
-  useEffect(() => {
-    if (!isOpen) return;
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]'));
-    const outside: { element: HTMLElement; inert: boolean }[] = [];
-    let branch: HTMLElement = dialog;
-    while (branch.parentElement) {
-      for (const sibling of Array.from(branch.parentElement.children)) {
-        if (sibling !== branch && sibling instanceof HTMLElement && !["SCRIPT", "STYLE", "LINK"].includes(sibling.tagName)) {
-          outside.push({ element: sibling, inert: sibling.inert });
-          sibling.inert = true;
-        }
+    const header = bar.current!;
+    const strip = header.querySelector<HTMLElement>(".site-bar")!;
+    const desktop = matchMedia("(min-width:1024px)");
+    let lastY = window.scrollY;
+    let travel = 0;
+    let frame = 0;
+    let mouseOver = false;
+    const reveal = () => {
+      travel = 0;
+      header.classList.remove("is-hidden");
+    };
+    const update = () => {
+      frame = 0;
+      const limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const y = Math.max(0, Math.min(window.scrollY, limit));
+      const delta = y - lastY;
+      lastY = y;
+      header.classList.toggle("is-scrolled", y > 24);
+      if (y < 96 || panel.current?.open || (desktop.matches && mouseOver) || strip.querySelector(":focus-visible")) {
+        reveal();
+        return;
       }
-      if (branch.parentElement === document.body) break;
-      branch = branch.parentElement;
-    }
-    focusable()[0]?.focus({ preventScroll: true });
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); close(); }
-      if (e.key !== "Tab") return;
-      const elements = focusable();
-      const first = elements[0];
-      const last = elements.at(-1);
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      if (!delta) return;
+      // Accumulate small trackpad deltas, restarting only on a change of direction.
+      travel = travel * delta < 0 ? delta : travel + delta;
+      if (travel > 10) header.classList.add("is-hidden");
+      if (travel < -36) reveal();
     };
-    const containFocus = (e: FocusEvent) => {
-      if (!dialog.contains(e.target as Node)) focusable()[0]?.focus({ preventScroll: true });
+    const scroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
     };
-    window.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("focusin", containFocus);
+    const enter = (event: PointerEvent) => { mouseOver = event.pointerType === "mouse"; };
+    const leave = () => { mouseOver = false; };
+    const focus = (event: FocusEvent) => {
+      if (event.target instanceof Element && event.target.matches(":focus-visible")) reveal();
+    };
+
+    // The donation section may arrive in a later streamed fragment.
+    const near = new IntersectionObserver(([entry]) => {
+      header.classList.toggle("is-help-near", entry.isIntersecting);
+    });
+    let form: Element | null = null;
+    const observeForm = () => {
+      const current = document.querySelector(".donation-experience, .fund-form");
+      if (form === current) return;
+      near.disconnect();
+      form = current;
+      if (form) near.observe(form);
+      else header.classList.remove("is-help-near");
+    };
+    observeForm();
+    update();
+    window.addEventListener("scroll", scroll, { passive:true });
+    window.addEventListener("resize", observeForm);
+    strip.addEventListener("pointerenter", enter);
+    strip.addEventListener("pointerleave", leave);
+    header.addEventListener("focusin", focus);
+    desktop.addEventListener("change", reveal);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("focusin", containFocus);
-      outside.forEach(({ element, inert }) => { element.inert = inert; });
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+      cancelAnimationFrame(frame);
+      near.disconnect();
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", observeForm);
+      strip.removeEventListener("pointerenter", enter);
+      strip.removeEventListener("pointerleave", leave);
+      header.removeEventListener("focusin", focus);
+      desktop.removeEventListener("change", reveal);
     };
-  }, [isOpen, close]);
+  }, [path]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    bar.current?.classList.remove("is-hidden");
+    const dialog = panel.current!;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const close = () => dialog.close();
+    const lenis = getLenis();
+    const resume = lenis && !lenis.isStopped;
+    if (resume) lenis.stop();
+    dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>(".site-burger")?.focus({ preventScroll: true });
+    wide.addEventListener("change", close);
+    return () => {
+      wide.removeEventListener("change", close);
+      if (dialog.open) dialog.close();
+      if (resume) lenis.start();
+    };
+  }, [expanded, getLenis]);
+
+  const closeMenu = () => {
+    if (panel.current?.open) setLeaving(true);
+  };
+  const scrollHome = (href: string) => {
+    if (path !== "/" || !href.startsWith("/#")) return false;
+    const target = document.getElementById(href.slice(2));
+    if (!target) return false;
+    if (location.hash !== href.slice(1)) history.pushState(null, "", href);
+    const lenis = getLenis();
+    if (lenis && !reduce) lenis.scrollTo(target, { force: true });
+    else target.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
+    return true;
+  };
+  const follow = (href: string) => (event: { preventDefault(): void }) => {
+    if (!panel.current?.open) {
+      // Next пропускает повторный переход к тому же hash после ручной прокрутки.
+      if (!getLenis() && scrollHome(href)) event.preventDefault();
+      return;
+    }
+    event.preventDefault();
+    if (leaving) return;
+    destination.current = href;
+    closeMenu();
+  };
+  const closed = () => {
+    setExpanded(false);
+    setLeaving(false);
+    const href = destination.current;
+    destination.current = null;
+    if (href) requestAnimationFrame(() => {
+      if (!scrollHome(href)) router.push(href);
+    });
+  };
+  const links = MENU_ITEMS.map(({ href, label, Icon }) => (
+    <Link data-sv-action="" key={href} href={href} onNavigate={follow(href)}
+      aria-current={path === href ? "page" : path.startsWith(href + "/") ? "location" : undefined}>
+      <Icon size={22} />{label}
+    </Link>
+  ));
+  const brand = <Link className="site-brand" href="/" onNavigate={follow("/")} aria-label="Светлый, на главную">
+    <BrandLogo />
+  </Link>;
+  const help = <Link className="site-help" href="/#donate" onPointerEnter={onIconEnter} onNavigate={follow("/#donate")} data-sv-action="">
+    <HelpAction />
+  </Link>;
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          ref={dialogRef}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.5, ease: "easeInOut" }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Главное меню"
-          data-lenis-prevent
-          className="fixed inset-0 z-200 bg-[#faf8f5] text-[#1c1c1c] overflow-y-auto overscroll-contain px-6 md:px-12 pointer-events-auto"
-        >
-          {/* Close button */}
-          <button
-            onClick={close}
-            aria-label="Закрыть меню"
-            className="group absolute top-6 right-6 md:top-8 md:right-8 size-12 md:size-14 rounded-full border border-[#1c1c1c]/15 bg-white/40 text-[#1c1c1c] shadow-[0_8px_24px_rgba(28,28,28,0.06)] flex items-center justify-center transition-[background-color,border-color,box-shadow,translate,scale,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50 hover:shadow-[0_12px_30px_rgba(120,77,0,0.12)] focus-visible:-translate-y-0.5 focus-visible:border-amber-300 focus-visible:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:outline-hidden active:translate-y-0 active:scale-[0.97] active:duration-150 motion-reduce:transition-none motion-reduce:transform-none"
-          >
-            <span className="flex transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[6deg] group-hover:scale-105 group-focus-visible:rotate-[6deg] group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:transform-none">
-              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </span>
-          </button>
-
-          <div className="absolute top-6 left-6 md:top-8 md:left-8">
-            <Link
-              href="/"
-              onClick={close}
-              aria-label="Главная страница приюта Светлый"
-              className="block size-14 md:size-16 rounded-full bg-[#f7f3eb] overflow-hidden shadow-[0_8px_24px_rgba(28,28,28,0.05)] transition-[background-color,box-shadow,translate,scale,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_30px_rgba(28,28,28,0.1)] focus-visible:-translate-y-0.5 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:outline-hidden active:translate-y-0 active:scale-[0.97] active:duration-150 motion-reduce:transition-none motion-reduce:transform-none"
-            >
-              <BrandLogo />
-            </Link>
-          </div>
-
-          <div className="flex min-h-full w-full items-center justify-center py-24 md:py-28">
-            <div className="flex flex-col gap-6 md:gap-8 items-center max-w-7xl mx-auto w-full text-center">
-              {/* Маска даёт пункту выезд снизу, боковой запас в ней — чтобы она
-                  не срезала стрелку, появляющуюся правее подписи. */}
-              {MENU_ITEMS.map((item, i) => (
-                <div key={item.label} className="overflow-hidden px-14">
-                  <motion.div
-                    initial={{ y: reduceMotion ? 0 : "100%" }}
-                    animate={{ y: 0 }}
-                    exit={{ y: reduceMotion ? 0 : "100%" }}
-                    transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : i * 0.05 + 0.1, ease: [0.33, 1, 0.68, 1] }}
-                  >
-                    {/* Стрелка вынесена из потока: иначе она резервирует место
-                        и подпись всё время стоит левее настоящего центра. */}
-                    <Link
-                      href={item.href}
-                      onClick={close}
-                      className="group inline-flex justify-center rounded-lg px-4 py-2 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#faf8f5] focus-visible:outline-hidden"
-                    >
-                      <span className="relative inline-flex items-center">
-                        <span className="block text-4xl md:text-5xl lg:text-6xl font-serif text-[#1c1c1c]/60 transition-[color,translate,scale,rotate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-3 group-hover:text-[#d97706] group-focus-visible:-translate-x-3 group-focus-visible:text-[#d97706] motion-reduce:transition-none motion-reduce:transform-none">
-                          {item.label}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-full ml-3 -translate-x-3 opacity-0 text-[#d97706] transition-[opacity,translate,scale,rotate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none motion-reduce:transform-none"
-                        >
-                          <ArrowRight size={32} strokeWidth={1.5} />
-                        </span>
-                      </span>
-                    </Link>
-                  </motion.div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <header ref={bar} className={overlay ? "site-head site-head-overlay" : "site-head"}>
+      <div className="site-bar">
+        {brand}
+        <nav aria-label="Основное меню">{links}</nav>
+        {help}
+        <MenuButton expanded={expanded} onClick={() => setExpanded(true)} />
+      </div>
+      <dialog id="site-menu" ref={panel} aria-label="Меню сайта" data-lenis-prevent
+        onClose={closed} onCancel={event => { event.preventDefault(); closeMenu(); }}
+        onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
+        <div className="site-bar">
+          {brand}{help}
+          <MenuButton expanded onClick={closeMenu} />
+        </div>
+        {expanded && <motion.div className="site-sheet overflow-y-auto"
+          data-closing={leaving || undefined}
+          initial={reduce ? false : "hidden"}
+          animate={leaving ? "hidden" : "visible"}
+          variants={{ hidden: { y: -16, opacity: 0, scale: .98 }, visible: { y: 0, opacity: 1, scale: 1 } }}
+          transition={{ duration: reduce ? 0 : leaving ? .21 : .38, ease: [.22, 1, .36, 1] }}
+          onAnimationComplete={state => { if (state === "hidden") panel.current?.close(); }}>
+          <nav className="min-h-full" aria-label="Меню сайта">{links}
+            <a href="https://vk.com/im?sel=-228082117" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+              Написать в приют <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          </nav>
+        </motion.div>}
+      </dialog>
+    </header>
   );
 }
 

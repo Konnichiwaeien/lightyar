@@ -2,9 +2,9 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, PawPrint } from "lucide-react";
-import { useCursor } from "@/components/ui/cursor-context";
-import Image from "next/image";
+import { ArrowRightIcon as ArrowRight } from "@/components/icons/ui";
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
+import { ResilientImage } from "@/components/ui/resilient-image";
 import Link from "next/link";
 
 interface PetCardData {
@@ -20,7 +20,6 @@ interface DogsStoriesSectionProps {
 }
 
 export function DogsStoriesSection({ initialPets = [] }: DogsStoriesSectionProps) {
-  const { textEnter, textLeave, imageEnter, imageLeave } = useCursor();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -55,11 +54,9 @@ export function DogsStoriesSection({ initialPets = [] }: DogsStoriesSectionProps
         <div className="mb-6 px-6 md:mb-10 md:px-12">
           <h2
             className="text-[10vw] md:text-[8vw] leading-none font-bold uppercase tracking-tighter"
-            onMouseEnter={textEnter}
-            onMouseLeave={textLeave}
           >
             Они <br />
-            <span className="text-amber-500 italic font-serif">ищут</span> дом.
+            <span className="text-[#a45109] italic font-serif">ищут</span> дом.
           </h2>
         </div>
 
@@ -72,8 +69,6 @@ export function DogsStoriesSection({ initialPets = [] }: DogsStoriesSectionProps
             <div
               key={i}
               className="pet-story-card group relative shrink-0 overflow-hidden rounded-2xl bg-[#e4dfd5] md:rounded-3xl"
-              onMouseEnter={dog.isLink ? textEnter : imageEnter}
-              onMouseLeave={dog.isLink ? textLeave : imageLeave}
             >
               {!dog.isLink ? (
                 <Link
@@ -81,7 +76,7 @@ export function DogsStoriesSection({ initialPets = [] }: DogsStoriesSectionProps
                   className="absolute inset-0 block focus-visible:ring-4 focus-visible:ring-amber-500 focus-visible:outline-hidden rounded-2xl md:rounded-3xl"
                 >
                   {dog.image ? (
-                    <Image
+                    <ResilientImage
                       src={dog.image}
                       alt={dog.name}
                       fill

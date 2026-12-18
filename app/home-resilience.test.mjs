@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const code = ts.transpileModule(fs.readFileSync(new URL('./page.tsx', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
-function loadHome(failing, delays = {}) {
+function loadHome(failing, delays = {}, nodeEnv = 'production') {
   const started = [];
   const source = (key, value) => async () => {
     started.push(key);
@@ -27,7 +27,7 @@ function loadHome(failing, delays = {}) {
     normalizePetData:x=>x, normalizeCampaignData:x=>x,
   };
   const loaded = {exports:{}};
-  vm.runInNewContext(code, {exports:loaded.exports,console:{error(){}}, require(name){
+  vm.runInNewContext(code, {process:{env:{NODE_ENV:nodeEnv}},exports:loaded.exports,console:{error(){}}, require(name){
     if(name==='react/jsx-runtime')return {jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props}),Fragment:'Fragment'};
     return new Proxy(api,{get:(obj,key)=>key in obj?obj[key]:String(key)});
   }});
@@ -48,9 +48,17 @@ async function collect(tree) {
 async function render(failing) {
   return collect(await loadHome(failing).home());
 }
+test('the paper hero works even if CMS media is unavailable', async () => {
+  const { home } = loadHome('media', {}, 'development');
+  const nodes = await collect(await home());
+  assert.ok(nodes.HeroSection);
+  assert.equal(nodes.HeroSection.videoUrl, undefined);
+  assert.equal(nodes.AboutSection.total, 79);
+});
 test('a news outage preserves independently loaded homepage sections', async()=>{
   const nodes=await render('news');
-  assert.equal(nodes.HeroSection.videoUrl,'hero.mp4');
+  assert.ok(nodes.HeroSection);
+  assert.equal(nodes.HeroSection.videoUrl, undefined);
   assert.equal(nodes.AboutSection.total,79);
   assert.equal(nodes.DogsStoriesSection.initialPets.length,1);
   assert.equal(nodes.CampaignsSection.initialCampaigns.length,1);
@@ -77,7 +85,8 @@ test('slow lower sections cannot hold the intro or unrelated boundaries', async 
     clearTimeout(timeout);
     assert.equal(started.length, 8, 'all independent requests start before the critical await');
     const light = await collect(tree.props.lightZone);
-    assert.equal(light.HeroSection.videoUrl, 'hero.mp4');
+    assert.ok(light.HeroSection);
+    assert.equal(light.HeroSection.videoUrl, undefined);
     assert.equal(light.AboutSection.total, 79);
     assert.equal(light.DogsStoriesSection.initialPets.length, 1);
     assert.equal(tree.props.darkZoneTrigger.type, 'Suspense');

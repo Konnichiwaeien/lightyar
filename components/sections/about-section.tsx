@@ -2,7 +2,6 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { useCursor } from "@/components/ui/cursor-context";
 import Image from "next/image";
 
 interface Particle {
@@ -30,7 +29,7 @@ const LightParticles = memo(function LightParticles() {
       setParticles(
         Array.from({ length: 30 }, (_, i) => {
           const layer = i % 3;
-          
+
           let size, blur, opacity, zIndex;
           if (layer === 0) {
             size = 5 + Math.random() * 5;
@@ -73,15 +72,15 @@ const LightParticles = memo(function LightParticles() {
     <>
       <style jsx global>{`
         @keyframes cinematicFloat {
-          0% { 
-            transform: translate(0, 0); 
+          0% {
+            transform: translate(0, 0);
             opacity: 0;
           }
           15% {
             opacity: var(--base-opacity);
           }
           50% {
-            transform: translate(calc(var(--drift-x) * 0.5), calc(var(--drift-y) * 0.5)); 
+            transform: translate(calc(var(--drift-x) * 0.5), calc(var(--drift-y) * 0.5));
             opacity: var(--base-opacity);
           }
           85% {
@@ -93,7 +92,7 @@ const LightParticles = memo(function LightParticles() {
           }
         }
       `}</style>
-      <div 
+      <div
         className="about-light-field absolute inset-0 z-0 h-full w-full pointer-events-none"
         style={{
           maskImage: "radial-gradient(ellipse at center, black 40%, transparent 80%)",
@@ -178,7 +177,6 @@ export function AboutSection({
   cats: number;
   adopted: number;
 }) {
-  const { textEnter, textLeave, imageEnter, imageLeave } = useCursor();
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -193,46 +191,38 @@ export function AboutSection({
   }, []);
 
   const stats: Stat[] = [
-    { value: total, unit: "под опекой", note: "сейчас", photo: "dzhek", mark: "bg-[#efe3cb]" },
-    { value: dogs, unit: "собак", note: "на кураторстве", photo: "mira", mark: "bg-[#f0d7c6]" },
+    { value: total, unit: "в каталоге", note: "всего карточек", photo: "dzhek", mark: "bg-[#efe3cb]" },
+    { value: dogs, unit: "из них", note: "собаки", photo: "mira", mark: "bg-[#f0d7c6]" },
     { value: adopted, unit: "уже дома", note: "нашли семью", photo: "kapral", mark: "bg-[#F5A623]" },
   ];
   return (
     <section ref={sectionRef} className="about-section relative w-full overflow-hidden px-6 pt-20 pb-20 md:px-12 md:pt-28 md:pb-28" id="about">
       <LightParticles />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col items-center">
-        {/* Massive Centered Editorial Title (Logical Section Heading) */}
-        <h2
-          className="text-4xl md:text-6xl lg:text-7xl font-serif leading-[1.05] text-center tracking-tight mb-12 max-w-5xl text-stone-800 text-wrap: balance md:text-pretty"
-          onMouseEnter={textEnter}
-          onMouseLeave={textLeave}
-        >
-          {/* С планшета — две строки: первая чернилами, вторая светлым тоном.
-              Одной строкой заголовок читался как сплошная плита. */}
-          <span className="block">Небольшая команда,</span>
-          <span className="block text-stone-800/55">
-            <span className="text-[#F5A623]">большое</span>{" "}
-            <span className="italic text-stone-800/85">дело</span>
-          </span>
-        </h2>
+      <div className="team-story relative z-10 w-full max-w-7xl mx-auto flex flex-col items-center">
+        <div className="team-intro">
+          <h2
+            className="text-4xl md:text-6xl lg:text-7xl font-serif leading-[1.05] text-center tracking-tight mb-12 max-w-5xl text-stone-800 text-wrap: balance md:text-pretty"
+          >
+            {/* С планшета — две строки: первая чернилами, вторая светлым тоном.
+                Одной строкой заголовок читался как сплошная плита. */}
+            <span className="block">Небольшая команда,</span>
+            <span className="block text-stone-800/55">
+              <span className="text-[#a45109]">большое</span>{" "}
+              <span className="italic text-stone-800/85">дело</span>
+            </span>
+          </h2>
 
-        {/* Subtitle / Description */}
-        <p className="max-w-4xl text-center text-lg font-light leading-relaxed text-stone-700/85 mb-12 md:mb-16 md:text-2xl">
-          АНБО «Светлый» появилась в Ярославле в октябре 2024 года, но наша команда помогает
-          животным уже много лет. Даём им временный дом и уход, учим снова доверять людям
-          и ищем ответственных хозяев.
-        </p>
+          {/* Subtitle / Description */}
+          <p className="max-w-4xl text-center text-lg font-light leading-relaxed text-stone-700/85 mb-12 md:mb-16 md:text-2xl">
+            АНБО «Светлый» появилась в Ярославле в октябре 2024 года, но наша команда помогает
+            животным уже много лет. Даём им временный дом и уход, учим снова доверять людям
+            и ищем ответственных хозяев.
+          </p>
 
-        {/* Cinematic Integrated Block */}
+        </div>
         <div className="w-full relative flex flex-col items-center">
-          
-          {/* Overlapping Floating Stats - Semantic list */}
-          {/*
-            На мобильном карточка — строка: значок слева, число и подпись справа.
-            Раньше на узком экране каждая растягивалась во всю ширину вокруг
-            одинокой цифры по центру и выглядела пустой.
-          */}
+
           <ul className="about-stats relative z-20 mb-10 w-full px-2 md:mb-14 md:px-4 lg:px-8 xl:px-12">
             {(statsAvailable ? stats : []).map(({ value, unit, note, photo, mark }) => (
               <li key={unit} className="about-stat flex min-w-0 items-center">
@@ -263,21 +253,19 @@ export function AboutSection({
                       растягивало карточку и ломало сетку на планшете */}
                   <span className="mt-2 flex flex-col items-start gap-1 text-xs leading-snug md:text-sm lg:text-base">
                     <mark className={`${mark} rounded-sm px-1.5 py-0.5 text-stone-900`}>{unit}</mark>
-                    <span className="opacity-55">{note}</span>
+                    <span className="opacity-80">{note}</span>
                   </span>
                 </span>
               </li>
             ))}
           </ul>
           {/* Panoramic Image Container */}
-          <div 
-            className="about-panorama relative z-10 w-full overflow-hidden rounded-4xl bg-gradient-to-br from-stone-200/50 to-[#F5A623]/20 shadow-2xl shadow-[#F5A623]/10 cursor-none md:rounded-[3rem]"
-            onMouseEnter={imageEnter}
-            onMouseLeave={imageLeave}
+          <div
+            className="about-panorama relative z-10 w-full overflow-hidden rounded-4xl bg-gradient-to-br from-stone-200/50 to-[#F5A623]/20 shadow-2xl shadow-[#F5A623]/10 md:rounded-[3rem]"
           >
             <Image
               src={imageUrl || "/about/panorama.jpg"}
-              alt="Собаки в приюте Светлый на прогулке"
+              alt="Команда «Светлого» на прогулке с собаками"
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"
               className="about-panorama__image object-cover transition-transform duration-[1.5s] motion-safe:hover:scale-105"

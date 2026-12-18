@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import sharp from "sharp";
-import { fileURLToPath } from "node:url";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("About keeps one shortened documentary panorama without a redundant triptych", async () => {
+test("The team and statistics come before one responsive documentary panorama", async () => {
   const [source, css] = await Promise.all([
     read("./about-section.tsx"),
     read("../../app/globals.css"),
@@ -14,11 +12,34 @@ test("About keeps one shortened documentary panorama without a redundant triptyc
 
   assert.doesNotMatch(source, /ABOUT_MOMENTS|about-moments|moment-[123]\.jpg/);
   assert.match(source, /src=\{imageUrl \|\| "\/about\/panorama\.jpg"\}/);
-  assert.match(source, /alt="Собаки в приюте Светлый на прогулке"/);
-  assert.match(source, /about-panorama/);
-  assert.match(css, /\.about-panorama\s*\{[\s\S]*?aspect-ratio:\s*24\s*\/\s*17/);
-  assert.match(css, /@media \(min-width: 48rem\)[\s\S]*?\.about-panorama\s*\{[\s\S]*?aspect-ratio:\s*12\s*\/\s*5/);
-  assert.match(source, /sizes="\(max-width: 768px\) 100vw/);
+  assert.match(source, /alt="Команда «Светлого» на прогулке с собаками"/);
+  assert.match(source, /<h2[\s\S]*?about-stats[\s\S]*?about-panorama/);
+  assert.equal(source.match(/<Image\b/g)?.length, 1);
+  assert.match(css, /\.about-panorama\s*\{[^}]*aspect-ratio: 24 \/ 17/);
+  assert.match(css, /@media \(min-width: 48rem\)[\s\S]*?\.about-panorama\s*\{[^}]*aspect-ratio: 12 \/ 5/);
+  assert.match(source, /sizes="\(max-width: 768px\) 100vw, \(max-width: 1200px\) 90vw, 1200px"/);
+});
+
+test("The poster carries its five portraits and paper layers into the team section", async () => {
+  const [cover, paper, about, css] = await Promise.all([
+    read("./hero-section.tsx"), read("./hero-paper.tsx"), read("./about-section.tsx"), read("./hero-section.css"),
+  ]);
+  assert.doesNotMatch(cover + paper + about, /home-plane|home-post|home-trail|team-print|data-arrival/);
+  for (const pet of ["husky", "panda", "ginger", "tabby"]) {
+    assert.ok(cover.includes('<Portrait pet="' + pet + '"'));
+  }
+  assert.doesNotMatch(css, /drop-shadow|white-outline|hero-edge\.svg/);
+  assert.match(cover, /<PaperHem \/>/);
+  assert.match(paper, /hem-honey[\s\S]*hem-cream[\s\S]*hem-ivory/);
+  assert.match(paper, /portrait-back[\s\S]*portrait-front/);
+  const scroll = await read("./hero-scroll.ts");
+  assert.match(cover, /paused \? undefined : bindPoster/);
+  assert.match(scroll, /prefers-reduced-motion: reduce/);
+  assert.match(scroll, /\.team-intro/);
+  assert.match(scroll, /\.about-stats/);
+  assert.match(cover, /friends-row[\s\S]*friend-kapral[\s\S]*friends-paper[\s\S]*friends-garden/);
+  assert.match(css, /\.hero-section\[data-story\] \+ \.about-section/);
+  assert.match(css, /data-paused="true"[\s\S]*animation: none/);
 });
 
 test("Donation and volunteer scenes use responsive Next images", async () => {
@@ -46,30 +67,14 @@ test("Donation and volunteer scenes use responsive Next images", async () => {
   assert.match(volunteer, /HouseHeart/);
 });
 
-test("Film grain uses the installed tile", async () => {
-  const css = await read("../../app/globals.css");
-  const grain = css.match(/\.film-grain\s*\{[^}]*\}/)?.[0];
-  assert.ok(grain, "film grain has its own style rule");
-
-  assert.match(grain, /background-image:\s*url\("\/texture\/paper-grain\.png"\)/);
-  assert.match(grain, /opacity:\s*0\.04/);
-  assert.match(grain, /background-size:\s*512px 512px/);
-  assert.doesNotMatch(grain, /feTurbulence|data:image\/svg\+xml/);
-});
-
-test("Homepage grain alpha mask stays visually equivalent to the original multiply tile", async () => {
-  const css = await read("../../app/globals.css");
-  const rule = css.match(/\.home-film-grain\s*\{[^}]*\}/)?.[0];
-  assert.ok(rule);
-  assert.match(rule, /mix-blend-mode:\s*normal/);
-  assert.match(rule, /mask-image:\s*url\("\/texture\/paper-grain\.png"\)/);
-  const blackAlpha = Number(rule.match(/background-color:\s*rgb\(0 0 0 \/ ([\d.]+)%\)/)?.[1]) / 100;
-  const tile = await sharp(fileURLToPath(new URL("../../public/texture/paper-grain.png", import.meta.url))).stats();
-  const alpha = tile.channels[3].max / 255;
-  for (const channel of tile.channels.slice(0, 3)) {
-    assert.equal(channel.min, channel.max, "the conversion assumes a constant-color alpha tile");
-    const worstError = Math.abs(255 - channel.max - 255 * blackAlpha) * alpha * 0.04;
-    assert.ok(worstError < 0.1, `visible grain color drift: ${worstError}`);
+test("Pages and footer omit the repeating paper overlay", async () => {
+  const sources = [
+    "../../app/globals.css", "../../app/error.tsx", "../../app/not-found.tsx",
+    "../home/color-transition-wrapper.tsx", "./footer.css",
+    ...["chapters", "report-paper", "reports", "season", "story"].map(name => `../reports/${name}.css`),
+  ];
+  for (const file of sources) {
+    assert.doesNotMatch(await read(file), /film-grain|paper-grain/, file);
   }
 });
 
@@ -77,19 +82,19 @@ test("Mobile media stays lightweight while the requested compact orbit keeps mov
   const [hero, ring, css] = await Promise.all([
     read("./hero-section.tsx"),
     read("./rescued-ring.tsx"),
-    read("../../app/globals.css"),
+    read("./hero-section.css"),
   ]);
 
-  assert.match(hero, /navigator[\s\S]*?connection/);
-  assert.match(hero, /saveData/);
-  assert.match(hero, /slow-2g|2g/);
-  assert.match(hero, /allowVideo\s*&&/);
-  assert.match(hero, /hero-media-layer/);
+  assert.doesNotMatch(hero, /<video|\.mp4|allowVideo/);
+  assert.match(hero, /<Image[\s\S]*?sizes=[\s\S]*?loading="eager" fetchPriority="high"/);
+  assert.match(hero, /IntersectionObserver/);
+  assert.match(hero, /visibilitychange/);
+  assert.match(css, /hero-friends\.webp/);
+  assert.match(css, /data-hero-active="false"[\s\S]*?animation-play-state: paused/);
 
   assert.match(ring, /ringVisible\s*=\s*useInView\(sectionRef/);
   assert.match(ring, /pauseOrbit=\{still\s*\|\|\s*!ringVisible\}/);
   assert.doesNotMatch(ring, /pauseOrbit=\{[^}]*compact/);
 
-  assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*?\.film-grain\s*\{[\s\S]*?display:\s*none/);
-  assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*?\.hero-video-fallback\s*\{[\s\S]*?animation:\s*none/);
+  assert.match(css, /prefers-reduced-motion: reduce[\s\S]*?animation: none/);
 });

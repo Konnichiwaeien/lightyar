@@ -8,7 +8,7 @@ const layout = fs.readFileSync(new URL("./layout.tsx", import.meta.url), "utf8")
 const globals = fs.readFileSync(new URL("./globals.css", import.meta.url), "utf8");
 
 test("reports are discoverable and global accessibility safeguards remain present", () => {
-  assert.match(menu, /Отчётность/);
+  assert.match(menu, /label: "Отчёты", href: "\/reports"/);
   assert.match(menu, /href: "\/reports"/);
   assert.match(sitemap, /reportsService\.getReportYears/);
   assert.match(sitemap, /`\$\{baseUrl\}\/reports\/\$\{year\}`/);

@@ -22,10 +22,17 @@ test("batches cursor movement and centers without layout reads", () => {
   assert.doesNotMatch(contextSource, /offsetWidth|offsetHeight/);
 });
 
-test("does not render or hide the native cursor without a fine pointer", () => {
-  assert.match(cursorSource, /isCustomCursorEnabled/);
-  assert.match(cursorSource, /!isHomepage\s*\|\|\s*!isCustomCursorEnabled/);
-  assert.match(cursorSource, /isHomepage\s*&&\s*isCustomCursorEnabled/);
+test("only the homepage hero owns the glow and native pointer override", () => {
+  const hero = fs.readFileSync(path.join(directory, "../sections/hero-section.tsx"), "utf8");
+  const layout = fs.readFileSync(path.join(directory, "../../app/layout.tsx"), "utf8");
+  const globals = fs.readFileSync(path.join(directory, "../../app/globals.css"), "utf8");
+  assert.match(hero, /<CustomCursor \/>/);
+  assert.doesNotMatch(layout, /CursorProvider|CustomCursor/);
+  assert.match(cursorSource, /useHeroPointer/);
+  assert.match(contextSource, /hero\.addEventListener\("pointerleave", hide\)/);
+  assert.doesNotMatch(contextSource, /window\.addEventListener\("pointermove"/);
+  assert.match(globals, /\.hero-section:hover > \.hero-glow\[data-active\]/);
+  assert.doesNotMatch(globals, /has-custom-cursor/);
 });
 
 test("keeps Lenis off touch and reduced-motion devices and out of the initial bundle", () => {

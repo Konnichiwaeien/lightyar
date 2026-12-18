@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 204">
+<defs><g id="leaf"><path d="M0 0Q-26-26 0-58Q27-29 0 0" fill="#768053"/><path d="M0 0Q-26-26 0-58Z" fill="#a5a66b"/><path d="M0-3V-41" stroke="#53592d"/></g>
+<filter id="fibres" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"/>
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+  <feComposite in2="SourceGraphic" operator="in"/>
+  <feBlend in2="SourceGraphic" mode="multiply"/>
+</filter></defs>
+<g filter="url(#fibres)">
+<path fill="none" stroke="#736e40" stroke-width="3" d="M126 202Q75 132 57 53M94 150Q84 134 31 132"/>
+<use href="#leaf" transform="translate(59 61) rotate(-17)"/><use href="#leaf" transform="translate(71 97) rotate(26) scale(1.13)"/><use href="#leaf" transform="translate(72 101) rotate(-58) scale(1.24)"/>
+<use href="#leaf" transform="translate(90 142) rotate(19) scale(1.06)"/><use href="#leaf" transform="translate(56 134) rotate(-68) scale(.93)"/>
+<use href="#leaf" transform="translate(102 170) rotate(-79) scale(1.2)"/><use href="#leaf" transform="translate(110 181) rotate(20) scale(1.22)"/>
+</g>
+</svg>

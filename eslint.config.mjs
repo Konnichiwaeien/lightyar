@@ -6,6 +6,15 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // Override default ignores of eslint-config-next.
+  {
+    files: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "lib/**/*.{ts,tsx}"],
+    ignores: ["components/icons/**"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        paths: [{ name: "lucide-react", message: "Use named icons from @/components/icons/ui or @/components/icons/brand." }],
+      }],
+    },
+  },
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",

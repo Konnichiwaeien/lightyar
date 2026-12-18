@@ -5,11 +5,11 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { HomeStreamRefresh } from "./home-stream-refresh";
 
 interface Props {
-  /** Sections rendered before the dark zone */
+  /** Sections rendered before campaigns */
   lightZone: ReactNode;
   /** The section that triggers the color transition (campaigns) */
   darkZoneTrigger: ReactNode;
-  /** Sections rendered after the dark zone trigger */
+  /** Sections rendered after campaigns */
   darkZone: ReactNode;
 }
 
@@ -19,24 +19,22 @@ export function ColorTransitionWrapper({ lightZone, darkZoneTrigger, darkZone }:
     target: darkZoneRef,
     offset: ["start end", "start center"],
   });
-  const bgColor = useTransform(colorProgress, [0, 1], ["#e8e4dc", "#0a0a0a"]);
-  const textColor = useTransform(colorProgress, [0, 1], ["#1c1c1c", "#ffffff"]);
+  const bgColor = useTransform(colorProgress, [0, 1], ["#e8e4dc", "#f4efe5"]);
+  const textColor = useTransform(colorProgress, [0, 1], ["#1c1c1c", "#28231d"]);
 
   return (
     <motion.main
       id="main-content"
       tabIndex={-1}
       style={{ backgroundColor: bgColor, color: textColor }}
-      className="relative min-h-screen overflow-x-clip pt-0 font-sans cursor-none outline-none"
+      className="relative min-h-screen overflow-x-clip pt-0 font-sans outline-none"
     >
-      {/* Film grain */}
       <HomeStreamRefresh />
-      <div className="film-grain home-film-grain" aria-hidden="true" />
 
       {/* ═══ Light zone ═══ */}
       {lightZone}
 
-      {/* ═══ Dark zone — ref tracks campaigns for color transition ═══ */}
+      {/* ═══ Warm paper background at the start of campaigns ═══ */}
       <div ref={darkZoneRef} className="relative">
         {darkZoneTrigger}
       </div>

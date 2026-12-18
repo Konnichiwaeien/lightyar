@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 70">
+<defs><linearGradient id="wax" x2=".6" y2=".95"><stop stop-color="#f57541"/><stop offset="1" stop-color="#bc341c"/></linearGradient>
+<filter id="fibres" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"/>
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+  <feComposite in2="SourceGraphic" operator="in"/>
+  <feBlend in2="SourceGraphic" mode="multiply"/>
+</filter></defs>
+<g filter="url(#fibres)">
+<path fill="#91391b" d="M8 22Q14 2 37 4Q60 5 63 25L66 39Q68 52 54 60Q36 72 22 63Q0 56 5 37Z"/>
+<path fill="url(#wax)" d="M8 20Q14 0 37 2Q60 3 63 23L66 37Q68 50 54 58Q36 70 22 61Q0 54 5 35Z"/>
+<circle cx="35" cy="34" r="25" fill="#b53f22" stroke="#ff9963" stroke-width="1.5"/><circle cx="35" cy="36" r="23" fill="url(#wax)"/>
+<path fill="#9f311b" d="M35 54C-2 29 24 11 35 28C46 10 72 29 35 54"/>
+<path fill="#ff955d" d="M35 50C-2 25 24 7 35 24C46 6 72 25 35 50"/>
+<path fill="#f46a38" d="M35 51C0 26 24 9 35 26C46 9 70 26 35 51"/>
+</g>
+</svg>

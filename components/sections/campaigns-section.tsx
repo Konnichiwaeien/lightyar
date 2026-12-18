@@ -1,11 +1,13 @@
 "use client";
 
-import { Heart, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, type CSSProperties, type FocusEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { FavoriteIcon, ArrowUpRightIcon } from "@/components/icons/ui";
 import { CampaignImage } from "@/components/campaigns/campaign-image";
-import { useCursor } from "@/components/ui/cursor-context";
+import { useLenis } from "@/components/ui/smooth-scroll";
 import { requestDonationIntent } from "@/lib/donations/donation-intent";
-import { useEffect, useRef } from "react";
+import "./campaigns-section.css";
 
 interface CampaignItem {
   id: string;
@@ -24,147 +26,159 @@ interface CampaignsSectionProps {
   initialCampaigns?: CampaignItem[];
 }
 
-export function CampaignsSection({ initialCampaigns = [] }: CampaignsSectionProps) {
-  const { textEnter, textLeave } = useCursor();
-  const listRef = useRef<HTMLUListElement>(null);
+const paperObjects = {
+  food: { src: "/reports/studio/bowl.webp", width: 786, height: 500 },
+  medicine: { src: "/wishlist/paper-v2/item-medicine.webp", width: 512, height: 512 },
+  care: { src: "/footer/paper/heart.svg", width: 150, height: 140 },
+};
 
+function CampaignCollage({ fund }: { fund: CampaignItem }) {
+  const subject = fund.tag + " " + fund.title;
+  const kind = /корм|питани|еда|миска/i.test(subject) ? "food"
+    : /медицин|лекар|капл|препарат|вакцин|таблет/i.test(subject) ? "medicine" : "care";
+  const caption = fund.petName || fund.tag;
+  return (
+    <div className="appeal-collage" data-kind={kind}>
+      <Image className="appeal-sprig" src="/footer/paper/sprig.svg" width={142} height={204} alt="" />
+      <figure className="appeal-print">
+        <div className="appeal-cover">
+          <CampaignImage title={fund.title} src={fund.image} alt={fund.title} fill
+            sizes="(max-width: 700px) 68vw, (max-width: 1280px) 36vw, 410px" />
+        </div>
+        <figcaption>{caption}</figcaption>
+      </figure>
+      <Image className="appeal-object" {...paperObjects[kind]} sizes="(max-width:700px) 37vw, 245px" alt="" />
+    </div>
+  );
+}
+
+const money = new Intl.NumberFormat("ru-RU");
+
+export function CampaignsSection({ initialCampaigns = [] }: CampaignsSectionProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const { getLenis } = useLenis();
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const card = entry.target as HTMLElement;
-        const height = entry.borderBoxSize[0]?.blockSize ?? card.getBoundingClientRect().height;
-        card.style.setProperty("--campaign-card-height", `${height}px`);
+    const cards = Array.from(list.querySelectorAll<HTMLElement>(".appeal"));
+    let frame = 0;
+    const setProgress = (card: HTMLElement, name: string, value: number) => {
+      const progress = Math.min(1, Math.max(0, value)).toFixed(3);
+      if (card.style.getPropertyValue(name) !== progress) card.style.setProperty(name, progress);
+    };
+    const updateDepth = () => {
+      frame = 0;
+      // A sticky view-timeline includes the entire hold. Finish the collage on entry instead.
+      const viewport = window.innerHeight;
+      const bounds = cards.map(card => ({ top: card.getBoundingClientRect().top, height: card.offsetHeight }));
+      cards.forEach((card, i) => {
+        const { top, height } = bounds[i];
+        const next = bounds[i + 1];
+        setProgress(card, "--entry", (viewport - top) / (viewport * .66));
+        setProgress(card, "--covered", next ? (top + height - next.top) / (height * .82) : 0);
+      });
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(updateDepth);
+    };
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+        schedule();
+      } else {
+        window.removeEventListener("scroll", schedule);
+        window.removeEventListener("resize", schedule);
       }
     });
-    Array.from(list.children).forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, [initialCampaigns.length]);
-  
-  if (initialCampaigns.length === 0) {
-    return null; // Don't render section if there are no active campaigns
-  }
+    visibility.observe(list);
+    const observer = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const card = entry.target as HTMLElement;
+        const height = entry.borderBoxSize[0]?.blockSize ?? card.offsetHeight;
+        card.style.setProperty("--campaign-card-height", `${height}px`);
+      }
+      schedule();
+    });
+    cards.forEach(card => observer.observe(card));
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+      visibility.disconnect();
+      observer.disconnect();
+    };
+  }, [initialCampaigns]);
 
+  // Shift+Tab can focus a sticky card that another card has already covered.
+  const revealFocus = (event: FocusEvent<HTMLLIElement>) => {
+    const list = listRef.current;
+    const card = event.currentTarget;
+    const next = card.nextElementSibling;
+    if (!list || !next || !event.target.matches(":focus-visible")) return;
+    if (next.getBoundingClientRect().top > event.target.getBoundingClientRect().bottom + 8) return;
+    const gap = parseFloat(getComputedStyle(list).rowGap);
+    let offset = -parseFloat(getComputedStyle(card).top);
+    for (const item of list.children) {
+      if (item === card) break;
+      offset += (item as HTMLElement).offsetHeight + gap;
+    }
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(list, { offset, immediate:true });
+    else window.scrollBy({ top:list.getBoundingClientRect().top + offset, behavior:"instant" });
+  };
+
+  if (!initialCampaigns.length) return null;
   return (
-    <section className="relative z-20 py-20 md:py-28 px-6 md:px-12" id="campaigns">
-      <div className="max-w-7xl mx-auto mb-12 md:mb-16">
-        <h2
-          className="text-[10vw] md:text-[8vw] leading-none font-bold uppercase tracking-tighter text-white text-wrap: balance"
-          onMouseEnter={textEnter}
-          onMouseLeave={textLeave}
-        >
-          Нужна <br />
-          <span className="text-amber-500 italic font-serif">помощь</span>
-        </h2>
-      </div>
-
-      <div className="relative max-w-7xl mx-auto">
-        <ul ref={listRef} className="w-full" role="list">
-          {initialCampaigns.map((fund, i) => (
-            <li
-              key={fund.id}
-              className="sticky w-full bg-[#111] border border-white/10 rounded-3xl md:rounded-[2.5rem] p-4 md:p-8 mb-6 shadow-2xl origin-top flex flex-col justify-between block animate-none"
-              style={{ zIndex: i + 1, top: `min(calc(120px + ${i * 40}px), calc(100svh - var(--campaign-card-height, 0px) - 24px))` }}
-              onMouseEnter={textEnter}
-              onMouseLeave={textLeave}
-            >
-              <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 justify-between items-stretch">
-                {/* Image Container */}
-                <div className="w-full lg:w-[45%] rounded-2xl md:rounded-3xl overflow-hidden relative min-h-[250px] md:min-h-[350px]">
-                  <CampaignImage
-                    title={fund.title}
-                    src={fund.image} 
-                    alt={fund.title} 
-                    fill
-                    sizes="(max-width: 1024px) calc(100vw - 80px), (min-width: 1440px) 520px, 40vw"
-                    className="object-cover motion-safe:hover:scale-105 transition-transform duration-1000" 
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
-                  <div className="absolute bottom-6 left-6 text-amber-500 text-xs font-bold uppercase tracking-widest bg-black/50 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
-                    {fund.tag}
-                  </div>
-                </div>
-
-                {/* Content Container */}
-                <div className="w-full lg:w-[55%] flex flex-col justify-between py-2 md:py-4">
-                  <div className="mb-8 md:mb-12">
-                    {fund.petName && (
-                      <div className="text-amber-500 text-xs font-bold uppercase tracking-widest mb-3">
-                        Сбор для питомца: {fund.petName}
-                      </div>
-                    )}
-                    <h3 className="text-3xl md:text-5xl font-serif mb-4 md:mb-6 text-white leading-tight">{fund.title}</h3>
-                    <p className="text-white/50 text-lg md:text-xl font-light leading-relaxed">{fund.desc}</p>
-                  </div>
-
-                  {/* Progress Box */}
-                  <div className="bg-white/5 p-6 md:p-8 rounded-2xl md:rounded-3xl border border-white/5">
-                    <div className="flex justify-between items-end mb-5">
-                      <div>
-                        <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-white/50 block mb-2">Собрано</span>
-                        <span className="text-2xl md:text-4xl font-serif text-white flex items-center gap-2">{fund.current.toLocaleString()} <span className="font-sans font-light text-amber-500">₽</span></span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-white/30 block mb-2">Цель</span>
-                        <span className="text-xl md:text-2xl font-serif text-white/60 flex items-center justify-end gap-2">{fund.total.toLocaleString()} <span className="font-sans font-light text-white/30">₽</span></span>
-                      </div>
-                    </div>
-
-                    {/* Thicker Progress Bar */}
-                    <div 
-                      className="w-full h-3 md:h-4 bg-white/10 rounded-full relative overflow-hidden mb-8"
-                      role="progressbar" 
-                      aria-valuenow={fund.current} 
-                      aria-valuemin={0} 
-                      aria-valuemax={fund.total} 
-                      aria-label={`Прогресс сбора: собрано ${fund.current} рублей из ${fund.total}`}
-                    >
-                      <div
-                        className="absolute top-0 left-0 h-full bg-amber-500 rounded-full"
-                        style={{ width: `${(fund.current / fund.total) * 100}%` }}
-                      />
-                    </div>
-
-                    {/* Buttons Row */}
-                    <div className="flex gap-3">
-                      <button
-                        type="button"
-                        onClick={() => requestDonationIntent({
-                          kind: "campaign",
-                          id: fund.id,
-                          title: fund.title,
-                          amount: 500,
-                        })}
-                        className="flex-1 bg-amber-500 text-black py-4 md:py-6 rounded-xl md:rounded-2xl font-bold uppercase tracking-widest text-xs md:text-sm hover:bg-amber-400 transition-all pointer-events-auto cursor-none flex items-center justify-center gap-3 shadow-[0_0_30px_rgba(245,158,11,0.3)] hover:shadow-[0_0_40px_rgba(245,158,11,0.5)] transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-amber-500 focus-visible:outline-hidden"
-                      >
-                        <Heart size={20} className="fill-black/30 text-black/50" aria-hidden="true" />
-                        Помочь
-                      </button>
-                      <Link
-                        href={`/campaigns/${fund.slug || fund.id}`}
-                        className="bg-white/10 text-white py-4 md:py-6 px-6 md:px-8 rounded-xl md:rounded-2xl font-bold uppercase tracking-widest text-xs md:text-sm hover:bg-white/20 transition-all pointer-events-auto cursor-none flex items-center justify-center gap-2 border border-white/10 hover:border-white/30 transform hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-amber-500 focus-visible:outline-hidden"
-                      >
-                        <ArrowUpRight size={20} aria-hidden="true" />
-                        Подробнее
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-12 md:mt-16 flex justify-center relative z-20">
-          <Link 
-            href="/campaigns"
-            className="group px-10 py-5 bg-white/5 border border-white/20 hover:border-white/50 hover:bg-white text-white hover:text-black rounded-full transition-all duration-300 pointer-events-auto cursor-none flex items-center gap-4 text-xs font-bold uppercase tracking-[0.2em] focus-visible:ring-4 focus-visible:ring-amber-500 focus-visible:outline-hidden"
-          >
-            Все сборы
-            <span className="group-hover:translate-x-2 transition-transform duration-300">→</span>
-          </Link>
+    <section className="appeals" id="campaigns" aria-labelledby="appeals-title">
+      <div className="appeals-wrap">
+        <div className="appeals-heading">
+          <h2 id="appeals-title">Нужна <em>помощь</em></h2>
+          <Link href="/campaigns" data-sv-action="">Все сборы <ArrowUpRightIcon size={17} /></Link>
         </div>
+        <ul role="list" ref={listRef}>
+          {initialCampaigns.map((fund, index) => {
+            const amount = Math.max(0, Math.min(fund.current, fund.total));
+            return (
+              <li key={fund.id} className="appeal" onFocus={revealFocus}
+                style={{ "--stack-index": index, zIndex: index + 1 } as CSSProperties}>
+                <CampaignCollage fund={fund} />
+                <div className="appeal-info">
+                  <div className="appeal-label">
+                    <Image src="/footer/paper/star.svg" alt="" width={22} height={22} />
+                    {fund.petName ? fund.tag : "Сбор для подопечных"}
+                  </div>
+                  <h3>{fund.title}</h3>
+                  <p>{fund.desc}</p>
+                  <div className="appeal-stats">
+                    <span>Собрано <strong>{money.format(fund.current)}&nbsp;₽</strong></span>
+                    <span>из {money.format(fund.total)}&nbsp;₽</span>
+                  </div>
+                  <div className="appeal-track" role="progressbar"
+                    aria-label={`Прогресс сбора «${fund.title}»`}
+                    aria-valuetext={`Собрано ${fund.current} рублей из ${fund.total}`}
+                    aria-valuenow={amount} aria-valuemin={0} aria-valuemax={fund.total}>
+                    <div style={{ width: `${fund.total > 0 ? amount / fund.total * 100 : 0}%` }} />
+                  </div>
+                  <div className="appeal-actions">
+                    <button type="button" aria-label={`Помочь — ${fund.title}`} data-sv-action=""
+                      onClick={() => requestDonationIntent({
+                        kind: "campaign",
+                        id: fund.id,
+                        title: fund.title,
+                        amount: 500,
+                      })}>
+                      <FavoriteIcon size={20} /> Помочь
+                    </button>
+                    <Link href={`/campaigns/${fund.slug || fund.id}`} aria-label={`Подробнее — ${fund.title}`} data-sv-action="">
+                      Подробнее <ArrowUpRightIcon size={18} />
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

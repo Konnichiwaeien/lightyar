@@ -44,7 +44,7 @@ test("footer, volunteering, wishlist cards and overlays retain the requested lay
   ]);
 
   assert.match(footer, /<BrandLogo/);
-  assert.match(footer, /size-20/);
+  assert.match(footer, /className="footer-brand"[\s\S]*?<BrandLogo/);
 
   assert.doesNotMatch(volunteer, /Прогулка даёт собаке движение/);
   assert.doesNotMatch(volunteer, /Можно быть рядом/);

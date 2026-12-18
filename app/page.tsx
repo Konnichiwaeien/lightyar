@@ -105,7 +105,7 @@ export default async function Home() {
       lightZone={
         <>
           <HomeHeader />
-          <HeroSection videoUrl={siteMedia.heroVideo} posterUrl={siteMedia.heroPoster} />
+          <HeroSection />
           <AboutSection
             statsAvailable={statsResult.status === "fulfilled"}
             imageUrl={siteMedia.homeAbout}

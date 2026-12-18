@@ -1,0 +1,135 @@
+.v-art {
+  position: relative;
+  margin: 0;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+  view-timeline-name: --volunteer-art;
+}
+.v-art > svg, .v-art > div { position: absolute; }
+.v-art > svg { inset: 0; width: 100%; height: 100%; overflow: visible; }
+.v-art img { display: block; width: 100%; height: auto; }
+
+.v-walk {
+  width: min(99%, 1400px);
+  aspect-ratio: 1280/460;
+  margin-inline: auto;
+}
+.v-walk > div { isolation: isolate; }
+.v-walk > div:not(.v-flowers)::before {
+  content: "";
+  position: absolute;
+  inset: auto 7% 3% 7%;
+  height: 4%;
+  border-radius: 50%;
+  background: #ad641c45;
+  z-index: -1;
+}
+.v-team { left: 10.1%; width: 19.3%; bottom: 34%; }
+.v-lead { left: 69.8%; width: 21.5%; bottom: 32.5%; }
+.v-flowers {
+  width: 14.5%;
+  aspect-ratio: 1;
+  background: url("/volunteer/daisies.svg") center/contain no-repeat;
+  left: 6%;
+  bottom: 17%;
+  rotate: -9deg;
+}
+.v-left-grass, .v-right-grass, .v-flowers {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+/* Three windows in the same transparent print. All share one network request. */
+.v-runner img { max-width: none; }
+.v-chase { left: 30.5%; bottom: 15.5%; width: 11.6%; }
+.v-chase img { width: 357%; margin-left: -10%; clip-path: inset(0 69.8% 0 2%); }
+.v-race { left: 58.2%; bottom: 11.2%; width: 12.6%; }
+.v-race img { width: 356%; margin-left: -236%; clip-path: inset(0 5% 0 66%); }
+.v-walk > .v-runner.v-race::before { bottom: 9%; }
+.v-walk > .v-runner.v-fetch::before { bottom: 1%; }
+.v-walk > .v-runner.v-chase::before { left: 27%; bottom: 4%; }
+.v-walk .v-sun { clip-path: inset(-70% -30% 25%); }
+.v-walk .v-left-grass { scale: .84; translate: -13px 0; }
+.v-walk .v-right-grass { scale: .89; translate: 25px 0; }
+.v-fetch { left: 39.9%; width: 20.2%; bottom: 1.8%; }
+.v-fetch img { width: 285%; margin-left: -86%; clip-path: inset(0 34% 0 30.2%); }
+.v-hug { aspect-ratio: 1; width: 100%; grid-area: art; align-self: center; }
+.v-portrait {
+  left: 15%;
+  top: 13%;
+  width: 70%;
+  clip-path: ellipse(61% 54% at 50% 38%);
+}
+.v-sprig { width: 31%; aspect-ratio: 1; background: url("/volunteer/daisies.svg") center/contain no-repeat; transform-origin: 40% 94%; }
+.v-sprig-a { left: 8%; bottom: 19%; rotate: -10deg; width: 34%; }
+.v-twig { transform-box: fill-box; transform-origin: 0 100%; }
+.v-ink { stroke-dasharray: 1; }
+.v-step { opacity: .56; }
+.v-fan, .v-sun, .v-flash, .v-step, .v-glint, .v-strip { transform-box: fill-box; transform-origin: 50% 100%; }
+.v-left { --angle: 43deg; transform-origin: 84% 98%; }
+.v-right { --angle: -42deg; transform-origin: 10% 99%; }
+
+@media (max-width: 700px) {
+  .v-walk { width: 168%; margin-inline: -34%; }
+  .v-walk .v-team { left: 20.3%; width: 19.8%; bottom: 39%; }
+  .v-walk .v-lead { left: 58.7%; width: 21%; bottom: 39%; }
+  .v-walk .v-chase { left: 28.7%; bottom: 8%; width: 12%; }
+  .v-walk .v-race { left: 59.3%; bottom: 4%; width: 13%; }
+  .v-walk .v-fetch { bottom: -1%; }
+  .v-walk .v-left-grass { translate: 204px 50px; scale: .58; }
+  .v-walk .v-right-grass { translate: -184px 56px; scale: .54; }
+  .v-walk .v-flowers { width: 12%; left: 18.1%; bottom: 5%; }
+  .v-walk .v-doodle, .v-wayside > use { display: none; }
+  .v-hug { width: min(99%, 430px); margin-inline: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v-sprig, .v-twig { animation: v-breeze 5.2s ease-in-out infinite alternate; }
+  .v-twig { animation-delay: -3.1s; }
+  .v-glint { animation: v-glimmer 4.5s ease-in-out infinite; transform-origin: center; }
+  @supports (animation-timeline: view()) {
+    .v-art :is(.v-sun,.v-fan,.v-strip,.v-team,.v-lead,.v-runner,.v-flowers,.v-left-grass,.v-right-grass,.v-portrait,.v-lip,.v-step,.v-flash,.v-ink) {
+      animation: var(--anim, v-rise) cubic-bezier(.2,.68,.32,1) both;
+      animation-timeline: --volunteer-art;
+      animation-range: cover var(--from, 0%) cover var(--to, 40%);
+    }
+    .v-art .v-sun { --dy: 56%; --to: 36%; }
+    .v-art .v-fan { --anim: v-fan; --to: 39%; }
+    .v-art .v-right { --from: 6%; }
+    .v-art .v-strip { --dy: 18%; --to: 25%; }
+    .v-art .v-near { --from: 5%; --to: 32%; }
+    .v-art .v-team { --anim: v-arrive; --dist: -21%; --to: 30%; }
+    .v-art .v-lead { --anim: v-arrive; --dist: 22%; --from: 2%; --to: 32%; }
+    .v-art .v-runner {
+      --anim: v-run;
+      --from: 9%;
+      --to: 41%;
+      animation-timing-function: linear;
+      transform-origin: 50% 92%;
+    }
+    .v-art .v-chase { --from: 6%; --dx: 36%; --to: 37%; }
+    .v-art .v-race { --dx: -38%; --from: 8%; --to: 39%; }
+    .v-art .v-fetch { --dx: 6%; }
+    .v-art :is(.v-left-grass,.v-right-grass,.v-flowers) { --anim: v-fan; --angle: 18deg; --from: 6%; --to: 34%; }
+    .v-art .v-right-grass { --angle: -22deg; }
+    .v-art .v-portrait { --dy: 18%; --from: 8%; --to: 37%; }
+    .v-art .v-lip { --anim: v-reveal; --from: 10%; --to: 37%; }
+    .v-art .v-step, .v-art .v-flash { --anim: v-pop; transform-origin: center; }
+    .v-art .v-flash { --from: 34%; --to: 42%; }
+    .v-art .v-ink { --anim: v-draw; --from: 19%; --to: 45%; animation-timing-function: linear; }
+  }
+}
+
+@keyframes v-breeze { from { transform: rotate(-2deg) } to { transform: rotate(3deg) } }
+@keyframes v-glimmer { 0%, 72%, 100% { transform: scale(1) } 86% { transform: scale(.46) } }
+@keyframes v-rise { from { transform: translateY(var(--dy)); opacity: 0; } }
+@keyframes v-fan { from { transform: rotate(var(--angle)) scale(.72); opacity: 0; } }
+@keyframes v-reveal { from { transform: translateY(-18%); } }
+@keyframes v-arrive { from { transform: translateX(var(--dist)); opacity: 0; } }
+@keyframes v-run {
+  from { transform: translate(var(--dx), -33%) scale(.46); opacity: 0; }
+  35% { opacity: 1; }
+  70% { transform: translate(calc(var(--dx) * .17), -12%) scale(.9); }
+  to { transform: none; }
+}
+@keyframes v-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes v-pop { from { transform: scale(.35); opacity: 0; } }

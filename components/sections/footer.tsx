@@ -1,21 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { 
-  FileText, 
-  Download, 
-  MapPin, 
-  ChevronDown
-} from "lucide-react";
+import "./footer.css";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowRightIcon, CheckIcon, CloseIcon, CopyIcon, DownloadIcon } from "@/components/icons/ui";
 import Link from "next/link";
+import { ReportsIcon, PapersIcon, RubleIcon } from "@/components/icons/brand";
+import { FooterStage } from "./footer-stage";
 import { ShdkTerminal } from "@/components/ui/shdk-terminal";
-import { useCursor } from "@/components/ui/cursor-context";
+import { type fileStyles, useBrandPreview } from "@/components/ui/brand-preview";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const DOCUMENTS = [
-  { name: "Отчёт о благотворительной деятельности за 2024 год", size: "13 КБ", href: "/documents/charity-2024.docx" },
-  { name: "Отчёт в Минюст за 2024 год", size: "23 КБ", href: "/documents/minjust-2024.docx" },
+  { Icon: ReportsIcon, title: "Благотворительная деятельность", name: "Отчёт о благотворительной деятельности за 2024 год", size: "13 КБ", href: "/documents/charity-2024.docx" },
+  { Icon: PapersIcon, title: "Отчёт в Минюст", name: "Отчёт в Минюст за 2024 год", size: "23 КБ", href: "/documents/minjust-2024.docx" },
 ];
 
 const REQUISITES = {
@@ -30,10 +27,10 @@ const REQUISITES = {
 
 // Official VK mark from Simple Icons (simple-icons.org).
 const VKIcon = ({ size = 20 }: { size?: number }) => (
-  <svg 
-    viewBox="0 0 24 24" 
-    width={size} 
-    height={size} 
+  <svg
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
     fill="currentColor"
     aria-hidden="true"
   >
@@ -41,200 +38,150 @@ const VKIcon = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 
-export function Footer() {
-  const { textEnter, textLeave } = useCursor();
-  const [showReq, setShowReq] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const cursorClass = "cursor-none";
+const labels = { docs: "Документы", req: "Реквизиты" };
+type Panel = keyof typeof labels;
+
+const rows = [
+  ["ИНН", REQUISITES.inn], ["КПП", REQUISITES.kpp],
+  ["ОГРН", REQUISITES.ogrn], ["БИК", REQUISITES.bik],
+  ["Банк", REQUISITES.bank], ["Р/с", REQUISITES.account],
+  ["К/с", REQUISITES.corrAccount],
+];
+
+function Mission() {
+  return <p>АНБО «Светлый» помогает бездомным и попавшим в беду животным в&nbsp;Ярославле. Даём им временный дом и уход, ищем семью.</p>;
+}
+
+function FoundationFiles({ files }: { files: keyof typeof fileStyles }) {
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [status, setStatus] = useState<"ready" | "copied" | "manual">("ready");
+  const pages = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const fields = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status === "ready") return;
+    const id = setTimeout(() => setStatus("ready"), 2700);
+    return () => clearTimeout(id);
+  }, [status]);
+
+  function show(next: Panel | null, trigger?: HTMLButtonElement) {
+    if (trigger) opener.current = trigger;
+    setStatus("ready");
+    setPanel(next);
+  }
+
+  useLayoutEffect(() => {
+    const target = panel ? pages.current?.querySelector<HTMLButtonElement>(".file-close") : opener.current;
+    target?.focus({ preventScroll: true });
+  }, [panel]);
+
+  const copy = async () => {
+    const text = ["АНБО «Светлый»", ...rows.map(row => row.join(" "))].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("copied");
+    } catch {
+      const selection = window.getSelection();
+      if (fields.current && selection) selection.selectAllChildren(fields.current);
+      setStatus("manual");
+    }
+  };
+
+  function action(id: Panel) {
+    const Icon = id === "docs" ? PapersIcon : RubleIcon;
+    return (
+      <button type="button" className="file-open" aria-expanded={panel === id}
+        aria-controls={"files-" + id} data-sv-action=""
+        onClick={event => show(panel === id ? null : id, event.currentTarget)}>
+        {files !== "links" && <Icon size={25} />}
+        <span>{labels[id]}</span>
+        {files !== "links" && <ArrowRightIcon size={18} />}
+      </button>
+    );
+  }
+
+  const downloads = (
+    <div className="footer-docs">
+      {DOCUMENTS.map(doc => (
+        <a key={doc.href} href={doc.href} download data-sv-action=""
+          aria-label={`Скачать ${doc.name}, DOCX, ${doc.size}`}>
+          <doc.Icon size={24} />
+          <span>{doc.title}<small>2024 · DOCX · {doc.size}</small></span>
+          <DownloadIcon size={18} />
+        </a>
+      ))}
+    </div>
+  );
 
   return (
-    <footer className="w-full bg-[#fcfaf7] text-[#1c1c1c] rounded-t-[2.5rem] md:rounded-t-[3.5rem] p-8 md:p-12 lg:p-16 shadow-2xl relative z-20 border-t border-[#1c1c1c]/5" id="footer">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Top Section: Main 3-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 pb-12 border-b border-[#1c1c1c]/10">
-          
-          {/* Column 1: Brand and short description */}
-          <div>
-            <div className="space-y-4">
-              <Link
-                href="/"
-                aria-label="Главная страница приюта Светлый"
-                className={`block size-20 overflow-hidden rounded-full bg-[#f7f3eb] transition-[background-color,box-shadow,translate,scale,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_30px_rgba(28,28,28,0.1)] focus-visible:-translate-y-0.5 focus-visible:bg-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none ${cursorClass}`}
-                onMouseEnter={textEnter}
-                onMouseLeave={textLeave}
-              >
-                <BrandLogo sizes="80px" />
-              </Link>
-              <Link 
-                href="/" 
-                className={`text-3xl lg:text-4xl font-serif text-[#1c1c1c] inline-block rounded-sm decoration-amber-500/60 decoration-2 underline-offset-[6px] transition-[color,text-decoration-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-amber-700 hover:underline focus-visible:text-amber-700 focus-visible:underline focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-hidden motion-reduce:transition-none ${cursorClass}`}
-                onMouseEnter={textEnter}
-                onMouseLeave={textLeave}
-              >
-                Светлый.
-              </Link>
-              <p className="text-[15px] text-[#1c1c1c]/70 leading-relaxed font-light max-w-[300px]">
-                АНБО «Светлый» помогает бездомным и попавшим в беду животным в Ярославле. Даём им временный дом и уход, учим снова доверять людям и ищем ответственных хозяев.
-              </p>
-            </div>
+    <section className="foundation-files" aria-label="Информация об организации"
+      data-open={panel !== null}
+      onKeyDown={event => {
+        if (panel && event.key === "Escape") {
+          event.preventDefault();
+          show(null);
+        }
+      }}>
+      <div className="file-actions">
+        {files === "links" && <Mission />}
+        {files === "list" ? downloads : action("docs")}
+        {action("req")}
+      </div>
+      <div className="file-pages" ref={pages} inert={!panel}>
+        <button type="button" className="file-close" onClick={() => show(null)}
+          aria-label={panel ? "Закрыть раздел «" + labels[panel] + "»" : "Закрыть"}>
+          <CloseIcon size={18} />
+        </button>
+        {files !== "list" && (
+          <div id="files-docs" inert={panel !== "docs"}>
+            <strong>Документы</strong>
+            {downloads}
           </div>
-
-          {/* Column 2: Compact Contacts */}
-          <div className="lg:pl-8">
-            <h2 className="mb-5 text-[11px] font-bold uppercase tracking-widest text-[#1c1c1c]/70 font-sans">
-              Связаться с нами
-            </h2>
-            <div className="text-[15px] text-[#1c1c1c]/80 font-light">
-              <div className="space-y-2">
-                <a
-                  href="https://vk.com/im?sel=-228082117"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex w-fit items-center gap-3 rounded-sm font-medium group transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-amber-700 focus-visible:text-amber-700 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#fcfaf7] focus-visible:outline-hidden motion-reduce:transition-none ${cursorClass}`}
-                  onMouseEnter={textEnter}
-                  onMouseLeave={textLeave}
-                >
-                  <div className="w-8 h-8 rounded-full bg-[#1c1c1c]/5 flex items-center justify-center text-[#1c1c1c]/70 group-hover:bg-amber-100 group-hover:text-amber-700 group-focus-visible:bg-amber-100 group-focus-visible:text-amber-700 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none shrink-0">
-                    <VKIcon size={16} />
-                  </div>
-                  <span className="decoration-amber-500/60 decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">Написать нам в ВК</span>
-                </a>
-                <p className="text-[13px] text-[#1c1c1c]/70 leading-relaxed font-light pl-11">
-                  Хотите помочь или узнать о подопечных? Напишите нам во ВКонтакте. Ответим, как только сможем.
-                </p>
-              </div>
-
-              <div className="mt-5 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#1c1c1c]/5 flex items-center justify-center text-[#1c1c1c]/70 shrink-0">
-                  <MapPin aria-hidden="true" size={14} />
-                </div>
-                <div className="leading-tight pt-1">
-                  <span className="block font-medium">г. Ярославль</span>
-                  <span className="text-[11px] text-[#1c1c1c]/70">точный адрес по запросу</span>
-                </div>
-              </div>
-            </div>
+        )}
+        <div id="files-req" inert={panel !== "req"}>
+          <div ref={fields}>
+            <strong>АНБО «Светлый»</strong>
+            <dl>{rows.map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}</dl>
           </div>
-
-          {/* Column 3: Documents and Requisites Trigger */}
-          <div className="space-y-6">
-            <h2 className="text-[11px] font-bold uppercase tracking-widest text-[#1c1c1c]/70 font-sans">
-              Документы и реквизиты
-            </h2>
-            
-            <ul className="space-y-2 text-sm">
-              {DOCUMENTS.map((doc) => (
-                <li key={doc.href}>
-                  <a 
-                    href={doc.href}
-                    download
-                    className={`flex items-center justify-between gap-3 rounded-sm py-1 text-[#1c1c1c]/80 group transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-amber-800 focus-visible:text-amber-800 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#fcfaf7] focus-visible:outline-hidden motion-reduce:transition-none ${cursorClass}`}
-                    onMouseEnter={textEnter}
-                    onMouseLeave={textLeave}
-                  >
-                    <span className="flex items-center gap-2 truncate">
-                      <FileText aria-hidden="true" size={14} className="text-[#1c1c1c]/70 shrink-0" />
-                      <span className="truncate font-medium decoration-amber-500/60 decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">{doc.name}</span>
-                    </span>
-                    <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-amber-700 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-[opacity,translate,scale,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none">
-                      {doc.size} <Download aria-hidden="true" size={10} />
-                    </div>
-                  </a>
-                </li>
-              ))}
-              </ul>
-
-              <Link
-                href="/privacy"
-                className={`inline-flex min-h-6 items-center rounded-sm py-0.5 text-sm text-[#1c1c1c]/70 underline decoration-[#1c1c1c]/25 decoration-2 underline-offset-4 transition-[color,text-decoration-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-amber-800 hover:decoration-amber-500/60 focus-visible:text-amber-800 focus-visible:decoration-amber-500/60 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#fcfaf7] focus-visible:outline-hidden motion-reduce:transition-none ${cursorClass}`}
-                onMouseEnter={textEnter}
-                onMouseLeave={textLeave}
-              >
-                Политика конфиденциальности
-              </Link>
-
-            <button
-              onClick={() => setShowReq(!showReq)}
-              aria-expanded={showReq}
-              aria-controls="footer-requisites"
-              className={`w-full py-2.5 px-4 rounded-xl border border-[#1c1c1c]/10 text-sm font-semibold flex items-center justify-between group transition-[background-color,border-color,color,translate,scale,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800 focus-visible:border-amber-300 focus-visible:bg-amber-50 focus-visible:text-amber-800 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-hidden active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none ${cursorClass}`}
-              onMouseEnter={textEnter}
-              onMouseLeave={textLeave}
-            >
-              <span>Юридические реквизиты</span>
-              <ChevronDown aria-hidden="true" size={14} className={`text-[#1c1c1c]/70 group-hover:text-amber-700 group-focus-visible:text-amber-700 transition-[color,translate,scale,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${showReq ? "rotate-180" : ""}`} />
-            </button>
-          </div>
+          <button type="button" className="copy-details" onClick={copy}>
+            {status === "copied" ? <CheckIcon size={16}/> : <CopyIcon size={16}/>}
+            <span aria-live="polite">{status === "copied" ? "Скопировано" : status === "manual" ? "Скопируйте выделенный текст" : "Скопировать всё"}</span>
+          </button>
         </div>
+      </div>
+    </section>
+  );
+}
 
-        {/* Collapsible Requisites Drawer (with framer-motion) */}
-        <AnimatePresence>
-          {showReq && (
-            <motion.div
-              id="footer-requisites"
-              role="region"
-              aria-label="Юридические реквизиты"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.3 }}
-              className="overflow-hidden border-b border-[#1c1c1c]/10"
-            >
-              <div className="py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-xs font-mono text-[#1c1c1c]/70 bg-white/50 rounded-2xl px-6 my-4 border border-[#1c1c1c]/5 shadow-2xs">
-                <div>
-                  <span className="text-[9px] font-sans font-bold text-[#1c1c1c]/70 uppercase block mb-1">ИНН</span>
-                  <span className="text-sm font-medium text-[#1c1c1c]">{REQUISITES.inn}</span>
-                </div>
-                <div>
-                  <span className="text-[9px] font-sans font-bold text-[#1c1c1c]/70 uppercase block mb-1">КПП</span>
-                  <span className="text-sm font-medium text-[#1c1c1c]">{REQUISITES.kpp}</span>
-                </div>
-                <div>
-                  <span className="text-[9px] font-sans font-bold text-[#1c1c1c]/70 uppercase block mb-1">ОГРН</span>
-                  <span className="text-sm font-medium text-[#1c1c1c]">{REQUISITES.ogrn}</span>
-                </div>
-                <div>
-                  <span className="text-[9px] font-sans font-bold text-[#1c1c1c]/70 uppercase block mb-1">БИК</span>
-                  <span className="text-sm font-medium text-[#1c1c1c]">{REQUISITES.bik}</span>
-                </div>
-                <div className="col-span-2">
-                  <span className="text-[9px] font-sans font-bold text-[#1c1c1c]/70 uppercase block mb-1">Расчетный счет</span>
-                  <span className="text-sm font-medium text-[#1c1c1c]">{REQUISITES.account}</span>
-                </div>
-                <div className="col-span-2">
-                  <span className="text-[9px] font-sans font-bold text-[#1c1c1c]/70 uppercase block mb-1">Банк получателя</span>
-                  <span className="text-sm font-medium text-[#1c1c1c]">{REQUISITES.bank}</span>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Нижняя строка: юридическое имя фонда слева, подпись разработчика справа */}
-        <div className="pt-8 md:pt-12 lg:pt-16 border-t border-[#1c1c1c]/10 flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col items-center lg:items-start gap-2 text-center lg:text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1c1c1c]/70">
-            <div className="flex flex-col sm:flex-row items-center gap-x-6 gap-y-1">
-              <span>© {new Date().getFullYear()} АНБО «Светлый»</span>
-              <span>Все права защищены</span>
+export function Footer() {
+  const { footer: artwork, files } = useBrandPreview();
+  return (
+    <footer className="dl-footer" id="footer" data-art={artwork} data-files={files}>
+      <div className="footer-wrap">
+        <div className="footer-main">
+          <div className="footer-contact">
+            <div className="footer-intro">
+              <Link href="/" className="footer-brand">
+                <BrandLogo />
+              </Link>
+              {files !== "links" && <Mission />}
             </div>
-            <span className="normal-case tracking-normal text-[12px] text-[#1c1c1c]/70">
-              Ярославль · помощь бездомным животным
-            </span>
+            <a className="footer-vk" href="https://vk.com/im?sel=-228082117" target="_blank" rel="noopener noreferrer">
+              <VKIcon size={20} /> <span>Написать в ВК<small className="sr-only">Ответим, как только сможем.</small></span>
+            </a>
           </div>
-
-          <a
-            href="https://www.shdk.tech/ru"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Разработано SHDK"
-            className="group flex items-center gap-2 whitespace-nowrap rounded-sm text-sm text-[#1a7a0a] transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#147007] focus-visible:text-[#147007] focus-visible:ring-2 focus-visible:ring-[#1a7a0a] focus-visible:ring-offset-4 focus-visible:ring-offset-[#fcfaf7] focus-visible:outline-hidden motion-reduce:transition-none"
-          >
-            <span className="decoration-[#1a7a0a]/50 decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">Разработано с❤️и☕</span>
-            <ShdkTerminal />
-          </a>
+          <div className="footer-portrait" aria-hidden="true">
+            <FooterStage scene={artwork} />
+          </div>
+          <FoundationFiles key={files} files={files} />
         </div>
-
+        <div className="footer-line">
+          <span>© {new Date().getFullYear()} АНБО «Светлый»</span>
+          <Link href="/privacy">Политика конфиденциальности</Link>
+          <ShdkTerminal />
+        </div>
       </div>
     </footer>
   );

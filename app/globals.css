@@ -42,7 +42,6 @@ body {
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Grain */
 .home-section-pending {
   min-height: 1000px;
   padding: 5rem 1.5rem;
@@ -53,7 +52,7 @@ body {
 .home-section-pending h2 { font: 2.5rem/1.1 var(--font-serif); margin-bottom: 1.5rem; }
 .home-section-pending__shape { height: 28rem; margin-top: 2rem; border-radius: 2rem; background: #1c1c1c08; }
 .home-section-pending--pets { height: 250vh; min-height: 0; }
-.home-section-pending--campaigns { min-height: 2900px; background: transparent; color: white; }
+.home-section-pending--campaigns { min-height: 2250px; background: #f4efe5; color: #28231d; }
 .home-section-pending--donate { min-height: 1100px; background: #f4f1eb; }
 .home-section-pending--news { min-height: 1700px; }
 @media (min-width: 768px) {
@@ -61,120 +60,8 @@ body {
   .home-section-pending h2 { font-size: 4rem; }
 }
 @media (min-width: 1024px) {
-  .home-section-pending--campaigns { min-height: 2300px; }
+  .home-section-pending--campaigns { min-height: 1900px; }
   .home-section-pending--news { min-height: 2100px; }
-}
-
-/* Grain */
-.film-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0.04;
-  mix-blend-mode: multiply;
-  background-image: url("/texture/paper-grain.png");
-  background-repeat: repeat;
-  background-size: 512px 512px;
-}
-
-/* The tile has constant RGB (116,112,106); its grain is entirely in alpha.
-   Black at 56.34% through that same alpha approximates multiply with less than
-   0.063 of one 8-bit channel level of error, even on white. A static alpha mask
-   avoids backdrop blending over every decoded video frame. Other pages keep
-   their existing grain rule. */
-.home-film-grain {
-  background-image: none;
-  background-color: rgb(0 0 0 / 56.34%);
-  mix-blend-mode: normal;
-  -webkit-mask-image: url("/texture/paper-grain.png");
-  mask-image: url("/texture/paper-grain.png");
-  -webkit-mask-size: 512px 512px;
-  mask-size: 512px 512px;
-  -webkit-mask-repeat: repeat;
-  mask-repeat: repeat;
-}
-
-/* Keep the original intro curve and pixels, with native animation rather than
-   coordinating the individual scale transform in the JavaScript frame loop.
-   Start with hydration, alongside the existing text entrance animations. */
-.hero-media-layer {
-  transform: scale(1.15);
-  filter: blur(40px) brightness(30%);
-}
-.hero-intro-shade { opacity: 1; }
-.hero-section[data-hero-mounted="true"] .hero-media-layer {
-  animation: hero-media-reveal 4s 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-}
-.hero-section[data-hero-mounted="true"] .hero-intro-shade {
-  animation: hero-shade-reveal 4s 0.6s cubic-bezier(0, 0, 0.58, 1) both;
-}
-@keyframes hero-media-reveal {
-  from { transform: scale(1.15); filter: blur(40px) brightness(30%); }
-  to { transform: scale(1); filter: blur(4px) brightness(88%); }
-}
-@keyframes hero-shade-reveal {
-  from { opacity: 1; }
-  to { opacity: 0.15; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-section .hero-media-layer {
-    animation: none !important;
-    transform: none;
-    filter: blur(4px) brightness(88%);
-  }
-  .hero-section .hero-intro-shade { animation: none !important; opacity: 0.15; }
-}
-
-/* Hero — animated gradient fallback for video */
-.hero-video-fallback {
-  background: linear-gradient(
-    135deg,
-    #a0652f 0%,
-    #4a8c3f 20%,
-    #c9873a 40%,
-    #3d7a4d 60%,
-    #b8772e 80%,
-    #4a8c3f 100%
-  );
-  background-size: 400% 400%;
-  animation: hero-gradient-drift 12s ease infinite;
-}
-
-/* Preserve the fallback motion, but do not paint it behind decoded video. */
-.hero-section:not([data-hero-active="true"]) .hero-video-fallback,
-.hero-section[data-video-ready="true"] .hero-video-fallback {
-  animation-play-state: paused;
-}
-
-.hero-section[data-video-ready="true"] .hero-video-fallback {
-  visibility: hidden;
-}
-
-@keyframes hero-gradient-drift {
-  0%, 100% { background-position: 0% 50%; }
-  25% { background-position: 50% 0%; }
-  50% { background-position: 100% 50%; }
-  75% { background-position: 50% 100%; }
-}
-
-/* Hero — knockout text mask */
-.hero-knockout {
-  background: #e8e4dc;
-  isolation: isolate;
-}
-
-.hero-knockout-text {
-  font-size: 25vw;
-  font-weight: 900;
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  color: #e8e4dc;
-  background: black;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  mix-blend-mode: multiply;
 }
 
 /* Меню блокирует прокрутку через position:fixed на body. Без этого полоса
@@ -185,16 +72,27 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Restore standard cursors on pages where the custom cursor is not loaded */
-body:not(.has-custom-cursor) .cursor-none,
-body:not(.has-custom-cursor) [class*="cursor-none"] {
-  cursor: revert !important;
+/* Keep the native pointer over controls and outside the opening scene. */
+.hero-glow {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 35;
+  pointer-events: none;
+  visibility: hidden;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff9dd;
+  background: #f59e0b;
+  box-shadow: 0 0 3px #8c4a0f, 0 0 18px 8px #ffcf5bb3, 0 0 50px 20px #ffc83245;
 }
-
-/* Controls that keep a real pointer everywhere, and give it up only where the
-   glowing custom cursor actually renders. */
-body.has-custom-cursor [data-cursor-glow] {
-  cursor: none;
+@media (any-pointer: fine) and (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-section:hover > .hero-glow[data-active] { visibility: visible; }
+  .hero-section:has(> .hero-glow[data-active]),
+  .hero-section:has(> .hero-glow[data-active]) * { cursor: none; }
+  .hero-section:has(:is(a,button):hover) > .hero-glow[data-active] { visibility: hidden; }
+  .hero-section:has(> .hero-glow[data-active]) :is(a,button),
+  .hero-section:has(> .hero-glow[data-active]) :is(a,button) * { cursor: pointer; }
 }
 
 /* Shimmer animation for progress bars */
@@ -207,10 +105,6 @@ body.has-custom-cursor [data-cursor-glow] {
 @media (prefers-reduced-motion: reduce) {
   html, html:focus-within {
     scroll-behavior: auto;
-  }
-
-  .film-grain {
-    display: none;
   }
 
   *,
@@ -233,11 +127,6 @@ body.has-custom-cursor [data-cursor-glow] {
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #d6d3d1; border-radius: 20px; }
 
-/* Apply custom cursor only on devices with hover capability */
-@media (hover: none) {
-  .cursor-none { cursor: auto !important; }
-}
-
 /* Мазок маркера. Скругления неровные — так полоса читается как след от
    руки, а не как подложка из редактора. Фон задан прямо на элементе, а не
    псевдоэлементом: псевдоэлемент не умеет разрываться по строкам и на
@@ -250,78 +139,6 @@ body.has-custom-cursor [data-cursor-glow] {
   border-radius: 0.75em 0.3em 0.65em 0.35em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-}
-
-/* On phones the full-screen blur and fixed blend layer are expensive paint
-   work. The same composition stays intact with a static, lightly scaled hero. */
-@media (max-width: 767px) {
-  .film-grain {
-    display: none;
-  }
-
-  .hero-media-layer {
-    animation: none !important;
-    filter: brightness(88%) !important;
-    transform: scale(1.02) !important;
-    will-change: auto !important;
-  }
-
-  .hero-video-fallback {
-    animation: none;
-    background-position: 50% 50%;
-  }
-}
-
-/* Homepage geometry that must exist independently from Tailwind's generated
-   utility cache. These classes protect media and controls from collapsing
-   during dev hot reloads when a newly introduced arbitrary utility has not
-   been emitted yet. */
-.hero-actions {
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 0.75rem;
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  min-inline-size: 0;
-}
-
-.hero-action {
-  gap: 0.5rem;
-  white-space: nowrap;
-  text-wrap: nowrap;
-}
-
-.hero-action__icon {
-  flex: 0 0 auto;
-}
-
-.hero-action--primary {
-  flex: 0 0 auto;
-}
-
-.hero-actions__secondary-group {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.75rem;
-  min-inline-size: 0;
-  white-space: nowrap;
-}
-
-.hero-action--secondary {
-  flex: 0 0 auto;
-}
-
-.hero-actions__play {
-  flex: 0 0 2.75rem;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-}
-
-.hero-footer {
-  flex-wrap: wrap;
 }
 
 .about-stats {
@@ -401,6 +218,7 @@ body.has-custom-cursor [data-cursor-glow] {
   min-block-size: 32rem;
   padding-block: clamp(3rem, 6svh, 5rem);
   background: #fff;
+  color: #1c1c1c;
 }
 
 .pet-story-card {
@@ -454,17 +272,6 @@ body.has-custom-cursor [data-cursor-glow] {
 }
 
 @media (min-width: 48rem) {
-  .hero-actions {
-    flex: 0 0 auto;
-    inline-size: fit-content;
-    justify-content: flex-end;
-    margin-inline-start: auto;
-  }
-
-  .hero-footer > p {
-    flex: 1 1 18rem;
-  }
-
   .about-panorama {
     aspect-ratio: 12 / 5;
   }
