@@ -1,4 +1,3 @@
-import { firstAlive } from "@/lib/media/alive";
 import { campaignFallbackCover } from "./fallback-cover";
 
 export interface CampaignShot {
@@ -10,11 +9,11 @@ export interface CampaignShot {
 export async function resolveCovers<T extends { title?: string; image?: string; petImage?: string }>(
   funds: T[],
 ): Promise<(T & { shot: CampaignShot })[]> {
-  return Promise.all(funds.map(async fund => {
-    const candidates = [fund.image].filter(
-      (src): src is string => Boolean(src) && src !== "/photo-placeholder.jpg",
-    );
-    const src = await firstAlive(candidates, { strict: true });
-    return { ...fund, shot: { src: src ?? campaignFallbackCover(fund.title), borrowed: false } };
-  }));
+  // CampaignImage handles load failures. A timed-out HEAD request can hide a valid photo.
+  return funds.map(fund => {
+    const src = fund.image && fund.image !== "/photo-placeholder.jpg"
+      ? fund.image
+      : campaignFallbackCover(fund.title);
+    return { ...fund, shot: { src, borrowed: false } };
+  });
 }

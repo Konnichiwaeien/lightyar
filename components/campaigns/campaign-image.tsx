@@ -5,10 +5,15 @@ import { useState } from "react";
 import { campaignFallbackCover } from "@/lib/campaigns/fallback-cover";
 
 export function CampaignImage({ title, src, alt, ...props }: ImageProps & { title: string }) {
-  const [failures, setFailures] = useState<string[]>([]);
+  const [directSrc, setDirectSrc] = useState<ImageProps["src"] | null>(null);
+  const [failedSrc, setFailedSrc] = useState<ImageProps["src"] | null>(null);
   const fallback = campaignFallbackCover(title);
-  const candidates = [src, fallback].filter((value): value is string => typeof value === "string" && Boolean(value) && value !== "/photo-placeholder.jpg");
-  const current = candidates.find(value => !failures.includes(value)) ?? fallback;
-  return <Image {...props} src={current} alt={current === fallback ? `Иллюстрация к сбору: ${title}` : alt}
-    onError={() => setFailures(previous => previous.includes(current) ? previous : [...previous, current])} />;
+  const current = typeof src === "string" && src && src !== "/photo-placeholder.jpg" && src !== failedSrc ? src : fallback;
+  const direct = props.unoptimized || directSrc === current;
+  return <Image {...props} src={current} unoptimized={direct} alt={current === fallback ? `Иллюстрация к сбору: ${title}` : alt}
+    onError={() => {
+      if (current === fallback) return;
+      if (!direct && current.startsWith("https://s3.twcstorage.ru/")) setDirectSrc(current);
+      else setFailedSrc(current);
+    }} />;
 }

@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "s3.twcstorage.ru",
-        pathname: "/424f064a-878c-480c-8980-cdf6c368ff22/**",
+        pathname: "/71ce57ed-29cc-431d-a4fd-9efffec030cb/**",
         search: "",
       },
       {
