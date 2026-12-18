@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { Pause, Play } from "lucide-react";
+import { PauseIcon as Pause, PlayIcon as Play } from "@/components/icons/ui";
 
 // Restored cutouts from the shelter's photographs; source/edit notes in public/news/README.md.
 const photographs = ["handover", "team-together", "community-care", "group-training", "volunteer-walk"];

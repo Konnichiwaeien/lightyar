@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { PawPrint, Target, X } from "lucide-react";
+import { TargetIcon as Target, CloseIcon as X } from "@/components/icons/ui";
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { DONATION_TIERS } from "@/lib/donations/donation-tiers";

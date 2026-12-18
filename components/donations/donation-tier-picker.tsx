@@ -1,8 +1,14 @@
-import { ArrowRight, BadgeRussianRuble, Bandage, Bone, HeartPulse, Stethoscope } from "lucide-react";
+import { ArrowRightIcon as ArrowRight, BadgeRussianRubleIcon as BadgeRussianRuble } from "@/components/icons/ui";
+import { PlasterIcon, FoodIcon, PulseIcon, ExamIcon } from "@/components/icons/brand";
 import { DONATION_TIERS, type DonationTier } from "@/lib/donations/donation-tiers";
 import { useId } from "react";
 
-const TIER_ICONS = [Bone, Bandage, Stethoscope, HeartPulse] as const;
+const TIER_ICONS = {
+  food: FoodIcon,
+  care: PlasterIcon,
+  diagnostics: ExamIcon,
+  treatment: PulseIcon,
+} satisfies Record<DonationTier["id"], typeof FoodIcon>;
 
 interface DonationTierPickerProps {
   compact?: boolean;
@@ -28,8 +34,8 @@ export function DonationTierPicker({
     <fieldset className="donation-tier-picker" data-compact={compact}>
       <legend>Сколько перевести</legend>
       <div className="donation-tier-picker__list">
-        {DONATION_TIERS.map((tier, index) => {
-          const TierIcon = TIER_ICONS[index];
+        {DONATION_TIERS.map((tier) => {
+          const TierIcon = TIER_ICONS[tier.id];
           return (
             <label
               key={tier.amount}

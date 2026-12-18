@@ -529,6 +529,7 @@
 }
 
 .donation-tier[data-selected="true"] .donation-tier__icon {
+  --icon-accent: #fffaf0;
   background: var(--donation-amber);
   color: var(--donation-ink);
   transform: rotate(-4deg) scale(1.04);

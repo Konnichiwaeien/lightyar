@@ -15,20 +15,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
-  ArrowUpRight,
-  Camera,
-  CarFront,
-  Footprints,
-  HandCoins,
-  HandHeart,
-  HeartHandshake,
-  House,
-  Megaphone,
-  PawPrint,
-  Plus,
-  Stethoscope,
-  Wrench,
-} from "lucide-react";
+  ArrowUpRightIcon as ArrowUpRight,
+  CameraIcon as Camera,
+  CarFrontIcon as CarFront,
+  HandCoinsIcon as HandCoins,
+  HeartHandshakeIcon as HeartHandshake,
+  HouseIcon as House,
+  MegaphoneIcon as Megaphone,
+  PlusIcon as Plus,
+  WrenchIcon as Wrench,
+} from "@/components/icons/ui";
+import { WalkIcon as Footprints, DonateIcon as HandHeart, PetsIcon as PawPrint, ExamIcon as Stethoscope } from "@/components/icons/brand";
 import { formatQualifiedValue } from "@/lib/reports/report-domain";
 import type { AboutPageContent } from "@/lib/about/about-content";
 import { buildAboutStatisticSegments } from "@/lib/about/about-statistics";

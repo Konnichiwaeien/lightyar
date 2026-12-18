@@ -6,7 +6,7 @@ import { NewsJournalCard } from "@/components/news/news-journal-card";
 import { NewsPagination } from "@/components/news/news-pagination";
 import type { Metadata } from "next";
 import { newsService } from "@/lib/api/services/news";
-import { Newspaper, RotateCcw } from "lucide-react";
+import { NewspaperIcon as Newspaper, RotateCcwIcon as RotateCcw } from "@/components/icons/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { newsCatalogState } from "@/lib/news/news-seo";

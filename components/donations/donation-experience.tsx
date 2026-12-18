@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { Gift, HeartHandshake, Target, UsersRound, X } from "lucide-react";
+import { HeartHandshakeIcon as HeartHandshake, TargetIcon as Target, UsersRoundIcon as UsersRound, CloseIcon as X } from "@/components/icons/ui";
+import { ParcelIcon as Gift } from "@/components/icons/brand";
 import { getDonationTier } from "@/lib/donations/get-donation-tier";
 import { DONATION_TIERS } from "@/lib/donations/donation-tiers";
 import { DONATION_INTENT_EVENT, type DonationIntent } from "@/lib/donations/donation-intent";

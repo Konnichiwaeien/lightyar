@@ -1,4 +1,4 @@
-import { ExternalLink, FileText, Headphones } from "lucide-react";
+import { ExternalLinkIcon as ExternalLink, FileTextIcon as FileText, HeadphonesIcon as Headphones } from "@/components/icons/ui";
 
 import type { NewsSupplementaryAttachment } from "@/lib/news/news-media";
 

@@ -1,7 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArrowUpRight, BookOpen, CalendarDays, CalendarHeart, CheckCircle2, Flag, HandHeart, HeartHandshake, HouseHeart, PawPrint, Tag, UsersRound } from "lucide-react";
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  BookOpenIcon as BookOpen,
+  CalendarDaysIcon as CalendarDays,
+  CalendarHeartIcon as CalendarHeart,
+  CheckCircle2Icon as CheckCircle2,
+  FlagIcon as Flag,
+  HeartHandshakeIcon as HeartHandshake,
+  HouseHeartIcon as HouseHeart,
+  TagIcon as Tag,
+  UsersRoundIcon as UsersRound,
+} from "@/components/icons/ui";
+import { DonateIcon as HandHeart, PetsIcon as PawPrint } from "@/components/icons/brand";
 
 import { CampaignCall } from "@/components/campaigns/campaign-call";
 import { CampaignCard } from "@/components/campaigns/campaign-card";

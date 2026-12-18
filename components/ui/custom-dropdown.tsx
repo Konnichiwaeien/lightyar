@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { CheckIcon as Check, ChevronDownIcon as ChevronDown } from "@/components/icons/ui";
 import { motion, AnimatePresence } from "framer-motion";
 
 /**

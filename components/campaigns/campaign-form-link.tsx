@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart } from "lucide-react";
+import { FavoriteIcon as Heart } from "@/components/icons/ui";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLenis } from "@/components/ui/smooth-scroll";
 

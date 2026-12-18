@@ -1,11 +1,10 @@
-import { HelpCircle, Home, Heart, ArrowRight } from "lucide-react";
+import { HelpCircleIcon as HelpCircle, HomeIcon as Home, FavoriteIcon as Heart, ArrowRightIcon as ArrowRight } from "@/components/icons/ui";
 import Link from "next/link";
 
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-[#e8e4dc] flex flex-col justify-between font-sans text-[#1c1c1c]">
       {/* Visual background elements */}
-      <div className="absolute inset-0 pointer-events-none film-grain" />
 
       {/* Header top spacing */}
       <header className="w-full max-w-[1400px] mx-auto pt-8 px-6 md:px-12 flex justify-between items-center z-10 shrink-0">

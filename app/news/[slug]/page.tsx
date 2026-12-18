@@ -1,5 +1,5 @@
 import { InnerHeader } from "@/components/layout/inner-header";
-import { ArrowLeft, Calendar, Tag, ArrowUpRight } from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft, CalendarIcon as Calendar, TagIcon as Tag, ArrowUpRightIcon as ArrowUpRight } from "@/components/icons/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";

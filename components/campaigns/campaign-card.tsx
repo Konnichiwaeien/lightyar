@@ -1,6 +1,7 @@
 import { CampaignImage } from "./campaign-image";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, PawPrint, Tag } from "lucide-react";
+import { ArrowUpRightIcon as ArrowUpRight, CheckCircle2Icon as CheckCircle2, TagIcon as Tag } from "@/components/icons/ui";
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
 
 import { CampaignHelpButton } from "@/components/campaigns/campaign-help-button";
 import type { CampaignShot } from "@/lib/campaigns/cover";

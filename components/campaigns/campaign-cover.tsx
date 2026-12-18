@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { MotionConfig, motion, useScroll } from "framer-motion";
-import { ArrowDown } from "lucide-react";
+import { ArrowDownIcon as ArrowDown } from "@/components/icons/ui";
 
 import type { CampaignSummary } from "@/lib/campaigns/summary";
 import { plural } from "@/lib/reports/shelter-scales";

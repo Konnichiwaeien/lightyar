@@ -1,4 +1,11 @@
-import { ArrowUpRight, CalendarHeart, HandCoins, HeartHandshake, Mail, UserRound } from "lucide-react";
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  CalendarHeartIcon as CalendarHeart,
+  HandCoinsIcon as HandCoins,
+  HeartHandshakeIcon as HeartHandshake,
+  MailIcon as Mail,
+  UserRoundIcon as UserRound,
+} from "@/components/icons/ui";
 import { useId } from "react";
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';

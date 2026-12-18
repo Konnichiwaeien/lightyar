@@ -3,7 +3,7 @@ import ReactDOM from "react-dom";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, PackageOpen, Sparkles } from "lucide-react";
+import { CheckCircle2Icon as CheckCircle2, PackageOpenIcon as PackageOpen, SparklesIcon as Sparkles } from "@/components/icons/ui";
 
 import { CampaignsControls } from "@/components/campaigns/campaigns-controls";
 import { CampaignsPagination } from "@/components/campaigns/campaigns-pagination";

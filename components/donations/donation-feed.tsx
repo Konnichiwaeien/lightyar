@@ -1,4 +1,13 @@
-import { Flower2, Gift, HandHeart, Heart, Leaf, PawPrint, Smile, Sparkles, Star, Sun } from "lucide-react";
+import {
+  Flower2Icon as Flower2,
+  FavoriteIcon as Heart,
+  LeafIcon as Leaf,
+  SmileIcon as Smile,
+  SparklesIcon as Sparkles,
+  StarIcon as Star,
+  SunIcon as Sun,
+} from "@/components/icons/ui";
+import { ParcelIcon as Gift, DonateIcon as HandHeart, PetsIcon as PawPrint } from "@/components/icons/brand";
 import type { DonationFeedState } from "@/lib/donations/donation-feed-state";
 
 const FEED_ICONS = [

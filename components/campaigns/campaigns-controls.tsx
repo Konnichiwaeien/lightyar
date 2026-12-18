@@ -2,7 +2,15 @@
 
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
-import { ArrowUpDown, CheckCircle2, Flame, History, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  ArrowUpDownIcon as ArrowUpDown,
+  CheckCircle2Icon as CheckCircle2,
+  FlameIcon as Flame,
+  HistoryIcon as History,
+  SparklesIcon as Sparkles,
+  TrendingDownIcon as TrendingDown,
+  TrendingUpIcon as TrendingUp,
+} from "@/components/icons/ui";
 
 import { CustomDropdown, type DropdownOption } from "@/components/ui/custom-dropdown";
 

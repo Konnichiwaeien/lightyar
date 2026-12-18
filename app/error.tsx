@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertCircle, RotateCcw, Home, MessageCircle } from "lucide-react";
+import { AlertCircleIcon as AlertCircle, RotateCcwIcon as RotateCcw, HomeIcon as Home, MessageCircleIcon as MessageCircle } from "@/components/icons/ui";
 import Link from "next/link";
 
 interface ErrorProps {
@@ -17,7 +17,6 @@ export default function RootError({ error, reset }: ErrorProps) {
   return (
     <div className="min-h-screen bg-[#e8e4dc] flex flex-col justify-between font-sans text-[#1c1c1c]">
       {/* Visual background elements */}
-      <div className="absolute inset-0 pointer-events-none film-grain" />
 
       {/* Header-like top spacing */}
       <header className="w-full max-w-[1400px] mx-auto pt-8 px-6 md:px-12 flex justify-between items-center z-10 shrink-0">

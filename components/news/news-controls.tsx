@@ -2,7 +2,15 @@
 
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpDown, Check, ChevronDown, RotateCcw, Search, Tag, X } from "lucide-react";
+import {
+  ArrowUpDownIcon as ArrowUpDown,
+  CheckIcon as Check,
+  ChevronDownIcon as ChevronDown,
+  RotateCcwIcon as RotateCcw,
+  SearchIcon as Search,
+  TagIcon as Tag,
+  CloseIcon as X,
+} from "@/components/icons/ui";
 import type { StrapiTag } from "@/lib/api/types";
 
 type NewsTopic = Pick<StrapiTag, "name" | "slug">;

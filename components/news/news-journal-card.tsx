@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, Tag } from "lucide-react";
+import { ArrowUpRightIcon as ArrowUpRight, CalendarDaysIcon as CalendarDays, TagIcon as Tag } from "@/components/icons/ui";
 import { ResilientImage } from "@/components/ui/resilient-image";
 import type { StrapiNews } from "@/lib/api/types";
 import { strapiClient } from "@/lib/api/client";

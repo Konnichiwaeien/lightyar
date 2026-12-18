@@ -2,7 +2,13 @@
 
 import { ResilientImage as Image } from "@/components/ui/resilient-image";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play } from "lucide-react";
+import {
+  ChevronLeftIcon as ChevronLeft,
+  ChevronRightIcon as ChevronRight,
+  ExternalLinkIcon as ExternalLink,
+  PauseIcon as Pause,
+  PlayIcon as Play,
+} from "@/components/icons/ui";
 import { useInView, useReducedMotion } from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { A11y, Autoplay, Navigation } from "swiper/modules";

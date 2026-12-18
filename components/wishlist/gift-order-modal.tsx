@@ -4,7 +4,14 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Copy, Check, ArrowUpRight, X, Loader2, PawPrint } from "lucide-react";
+import {
+  CopyIcon as Copy,
+  CheckIcon as Check,
+  ArrowUpRightIcon as ArrowUpRight,
+  CloseIcon as X,
+  Loader2Icon as Loader2,
+} from "@/components/icons/ui";
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
 import type { WishlistItem, WishlistSettings } from "@/lib/api/services/wishlist";
 
 type Stage = "form" | "sent";

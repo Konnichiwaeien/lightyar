@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarClock, Flame } from "lucide-react";
+import { CalendarClockIcon as CalendarClock, FlameIcon as Flame } from "@/components/icons/ui";
 
 import { plural } from "@/lib/reports/shelter-scales";
 

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useScroll } from "framer-motion";
-import { HeartHandshake } from "lucide-react";
+import { DonateIcon as HeartHandshake } from "@/components/icons/brand";
 
 import { Drift } from "@/components/campaigns/collage-drift";
 import { useMotionPreference } from "@/components/reports/use-motion-preference";

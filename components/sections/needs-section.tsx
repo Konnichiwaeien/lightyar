@@ -3,7 +3,14 @@
 import Image from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
 import { useInView } from "framer-motion";
-import { Gift, HandHeart, Info, ChevronLeft, ChevronRight, CircleDollarSign, MessageCircleHeart } from "lucide-react";
+import {
+  InfoIcon as Info,
+  ChevronLeftIcon as ChevronLeft,
+  ChevronRightIcon as ChevronRight,
+  CircleDollarSignIcon as CircleDollarSign,
+  MessageCircleHeartIcon as MessageCircleHeart,
+} from "@/components/icons/ui";
+import { ParcelIcon as Gift, DonateIcon as HandHeart } from "@/components/icons/brand";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, A11y } from "swiper/modules";
 import type { Swiper as SwiperClass } from "swiper";

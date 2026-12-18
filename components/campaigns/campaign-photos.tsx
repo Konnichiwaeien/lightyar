@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { A11y, Thumbs } from "swiper/modules";
 import type { Swiper as SwiperInstance } from "swiper";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from "@/components/icons/ui";
 import { CampaignImage as ResilientImage } from "./campaign-image";
 import "swiper/css";
 import "swiper/css/thumbs";

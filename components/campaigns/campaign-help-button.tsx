@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart } from "lucide-react";
+import { FavoriteIcon as Heart } from "@/components/icons/ui";
 
 import { preloadDonatePanel, requestDonationIntent } from "@/lib/donations/donation-intent";
 

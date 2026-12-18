@@ -1,4 +1,4 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDownIcon as ArrowDown } from "@/components/icons/ui";
 import { NewsEntrance } from "./news-entrance";
 import { NewsHeroGallery } from "./news-hero-gallery";
 

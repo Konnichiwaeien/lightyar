@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
-import { ImageOff } from "lucide-react";
+import { ImageOffIcon as ImageOff } from "@/components/icons/ui";
 import { useState } from "react";
 
 type ResilientImageProps = Omit<ImageProps, "onError"> & {
@@ -15,14 +15,14 @@ export function ResilientImage({ fallbackLabel = "Фото временно не
 
   if (failed) {
     return (
-      <div
+      <span
         role="img"
-        aria-label={`${alt}. ${fallbackLabel}`}
+        aria-label={alt ? `${alt}. ${fallbackLabel}` : fallbackLabel}
         className="absolute inset-0 grid place-content-center gap-2 bg-[#f4ece1] p-5 text-center text-[#8a5b22]"
       >
         <ImageOff className="mx-auto" size={28} aria-hidden="true" />
         <span className="text-xs font-semibold">{fallbackLabel}</span>
-      </div>
+      </span>
     );
   }
 

@@ -26,3 +26,9 @@
     min-height: 0 !important;
   }
 }
+
+/* Keep the action beside the excerpt even when the neighbouring story is taller. */
+@media (min-width: 768px) {
+  .home-news .news-card__feature { justify-content: center; }
+  .news-card__feature .news-card__action { margin-top: 0; }
+}

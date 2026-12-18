@@ -66,7 +66,7 @@ test("donation experience uses semantic controls and has no fake payment", async
   assert.match(picker, /<fieldset/);
   assert.match(picker, /<legend/);
   assert.match(picker, /type="radio"/);
-  for (const icon of ["Bone", "Bandage", "Stethoscope", "HeartPulse", "ArrowRight"]) {
+  for (const icon of ["FoodIcon", "PlasterIcon", "ExamIcon", "PulseIcon", "ArrowRight"]) {
     assert.match(picker, new RegExp(icon));
   }
   assert.match(picker, /donation-tier--custom/);

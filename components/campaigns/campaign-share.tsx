@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Link2, Share2 } from "lucide-react";
+import { CheckIcon as Check, Link2Icon as Link2, Share2Icon as Share2 } from "@/components/icons/ui";
 import { campaignShareLinks } from "@/lib/campaigns/share";
 
 /**

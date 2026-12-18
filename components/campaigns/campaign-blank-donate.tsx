@@ -1,6 +1,6 @@
 "use client";
 
-import { HeartHandshake } from "lucide-react";
+import { DonateIcon as HeartHandshake } from "@/components/icons/brand";
 
 import { preloadDonatePanel, requestDonateOpen } from "@/lib/donations/donation-intent";
 
