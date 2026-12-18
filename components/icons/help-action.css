@@ -1,0 +1,96 @@
+.help-art {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:8.75em;
+  height:2.875em;
+  padding:0 1.94em .2em 0;
+  font:660 16px/1 var(--font-golos),sans-serif;
+  letter-spacing:-.025em;
+  color:#24231f;
+  border-radius:50px;
+  --fur:#ffac19;
+  background:var(--fur);
+  transition:background-color .3s;
+}
+.help-art[data-design=ink] > span { font-size:1.08em }
+.help-art svg {
+  position:absolute;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.25;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+.help-art[data-design=ink] svg { width:100%; left:0; top:50%; translate:0 -50% }
+.help-art[data-design=cat] { padding:0 2.85em 0 0; border-radius:2em 1.4em 1.4em 2em }
+.help-art[data-design=cat] svg { width:3.38em; right:.08em; bottom:0; stroke-width:2.4; overflow:visible }
+.help-art :is(.ear-left,.ear-right,.cat-eyes,.cat-look,.cat-smile) {
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:transform .36s cubic-bezier(.22,1,.36,1), opacity .15s, fill .3s;
+}
+.help-art :is(.ear-left,.ear-right) { transform-origin:bottom }
+.help-art .cat-smile { transform:scaleY(0); opacity:0 }
+.ink-heart { transform-origin:109px 30px }
+.site-help:is(:hover,:focus-visible,:active) .help-art {
+  --fur:#ffbe38;
+  .ear-left { transform:translateY(-1px) rotate(-6deg) }
+  .ear-right { transform:translateY(-1px) rotate(6deg) }
+  .cat-look { transform:translateY(-2px) }
+  .cat-eyes { transform:scaleY(.05); opacity:0 }
+  .cat-smile { transform:scaleY(1); opacity:1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* Idle uses separate axes so the smile and lifted ears still respond to focus. */
+  .help-art .cat-eyes { animation:ginger-blink 14s ease-in-out infinite }
+  .help-art .ear-left { animation:ginger-listen 14s ease-in-out infinite }
+  .help-art .ear-right { animation:ginger-flick 14s ease-in-out infinite }
+  .site-help:is(:hover,:focus-visible,[data-sv-playing]) .ink-trace { animation:sv-pen .64s ease-in-out }
+  .site-help:is(:hover,:focus-visible,[data-sv-playing]) .ink-heart { animation:sv-ink-heart .76s ease-in-out }
+}
+@keyframes ginger-blink {
+  0%, 9%, 10.8%, 44%, 45.6%, 47%, 48.5%, 83%, 85%, 100% { scale:1 1 }
+  9.7%, 10%, 44.6%, 45%, 47.6%, 47.9%, 83.8%, 84.2% { scale:1.55 .23 }
+}
+@keyframes ginger-listen {
+  0%, 18%, 22%, 24.6%, 68%, 72%, 100% { rotate:0deg }
+  19.2% { rotate:-14deg }
+  20.7% { rotate:4deg }
+  23% { rotate:-7deg }
+  69.6% { rotate:-6deg }
+}
+@keyframes ginger-flick {
+  0%, 19.5%, 24%, 65%, 69%, 72.2%, 100% { rotate:0deg }
+  21% { rotate:9deg }
+  66.3% { rotate:15deg }
+  67.7% { rotate:-4deg }
+  70.2% { rotate:8deg }
+}
+@keyframes sv-ink-heart {
+  0%,100% { transform:none }
+  26% { transform:rotate(8deg) scale(1.13) }
+  54% { transform:rotate(-5deg) scale(.96) }
+  77% { transform:rotate(2deg) scale(1.05) }
+}
+@keyframes sv-pen {
+  0%,100% { stroke-dasharray:1 1; stroke-dashoffset:0 }
+  32% { stroke-dashoffset:-1 }
+  32.1% { stroke-dashoffset:1 }
+}
+@media(max-width:600px) {
+  .help-art { font-size:14px }
+}
+@media(max-width:380px) {
+  .help-art { width:8.45em }
+}
+@media(max-width:370px) {
+  .help-art { font-size:12px; height:3.18em }
+  .help-art[data-design=cat] svg { width:3.36em; bottom:.16em }
+  .help-art :is(.ear-left,.ear-right) { translate:0 -3px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .help-art, .help-art svg * { transition:none }
+}

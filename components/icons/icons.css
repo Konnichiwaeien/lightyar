@@ -1,0 +1,123 @@
+.sv-icon { display: block; flex: none; overflow: visible; }
+
+[data-sv-motion]{transform-origin:center;transform-box:view-box}
+[data-sv-motion="beat"],[data-sv-motion="blink"],[data-sv-motion="spin"],[data-sv-motion="hop"],[data-sv-motion="drip"],[data-sv-motion="split"]{transform-box:fill-box}
+[data-sv-motion="beat"]{--sv-motion:sv-beat}
+[data-sv-motion="step"]{--sv-motion:sv-step}
+[data-sv-motion="bank"]{--sv-motion:sv-bank}
+[data-sv-motion="grow"]{--sv-motion:sv-grow}
+[data-sv-motion="call"]{--sv-motion:sv-call}
+[data-sv-motion="trace"]{--sv-motion:sv-trace}
+[data-sv-motion="hop"]{--sv-motion:sv-hop}
+[data-sv-motion="turn"]{--sv-motion:sv-turn}
+[data-sv-motion="lid"]{--sv-motion:sv-lid}
+[data-sv-motion="split"]{--sv-motion:sv-split}
+[data-sv-motion="drip"]{--sv-motion:sv-drip}
+[data-sv-motion="flame"]{--sv-motion:sv-flame}
+[data-sv-motion="float"]{--sv-motion:sv-bubbles}
+[data-sv-motion="peek"]{--sv-motion:sv-peek;transform-origin:50% 88%}
+[data-sv-motion="ears"]{--sv-motion:sv-ears}
+[data-sv-motion="blink"]{--sv-motion:sv-blink}
+[data-sv-motion="fin"]{--sv-motion:sv-fin}
+[data-sv-motion="spin"]{--sv-motion:sv-spin}
+[data-sv-motion="fly"]{--sv-motion:sv-fly}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-sv-action]:focus-visible, [data-sv-playing]) [data-sv-motion],
+  :where(a, button):focus-visible .sv-icon g[data-sv-motion],
+  label:has(input:focus-visible) .sv-icon g[data-sv-motion] {
+    animation: var(--sv-motion) 780ms cubic-bezier(.36,0,.24,1);
+  }
+  @media (hover:hover) and (pointer:fine) {
+    [data-sv-action]:hover [data-sv-motion],
+    :where(a, button, label):hover .sv-icon g[data-sv-motion] {
+      animation: var(--sv-motion) 780ms cubic-bezier(.36,0,.24,1);
+    }
+  }
+}
+[data-sv-motion="pop"] { --sv-motion:sv-pop; }
+@keyframes sv-pop { 24%{transform:scale(1.13)} 55%{transform:scale(.97)} }
+@keyframes sv-beat{18%{transform:scale(1.23)}34%{transform:scale(.94)}52%{transform:scale(1.14)}}
+@keyframes sv-step{30%{transform:translateY(-2px) rotate(9deg)}60%{transform:translateY(.6px) rotate(-5deg)}}
+@keyframes sv-bank{25%{transform:translateY(-1px) scaleX(.55)}55%{transform:translateY(7px) scale(.8);opacity:0}56%{transform:translateY(-2px);opacity:0}}
+@keyframes sv-grow{22%{transform:scaleY(.28)}56%{transform:scaleY(1.13)}}
+@keyframes sv-call{25%,65%{transform:scale(1.2)}45%{transform:scale(.77)}}
+@keyframes sv-trace{0%,100%{stroke-dasharray:1;stroke-dashoffset:0}32%{stroke-dasharray:1;stroke-dashoffset:-1}33%{stroke-dasharray:1;stroke-dashoffset:1}}
+@keyframes sv-hop{15%{transform:translateY(.6px) scale(1.08,.87)}41%{transform:translateY(-3px) rotate(8deg)}67%{transform:translateY(.5px) scale(1.05,.93)}}
+@keyframes sv-turn{24%{transform:rotate(-15deg)}50%{transform:rotate(11deg)}74%{transform:rotate(-4deg)}}
+@keyframes sv-lid{34%{transform:translateY(-1px) rotate(-11deg)}65%{transform:rotate(2deg)}}
+@keyframes sv-split{32%{transform:translateY(-2px)}62%{transform:translateY(1.4px)}}
+@keyframes sv-drip{30%{transform:translateY(2.5px) scale(.75,1.05)}50%{transform:translateY(4px) scale(1,.32);opacity:0}51%{transform:translateY(-3px) scale(.6);opacity:0}}
+@keyframes sv-flame{25%{transform:skewX(-11deg) scaleY(1.1)}58%{transform:skewX(8deg) scaleY(.88)}}
+@keyframes sv-bubbles{55%{transform:translateY(-3px) scale(1.04);opacity:0}56%{transform:translateY(2px);opacity:0}}
+@keyframes sv-peek{36%{transform:scaleY(.74);transform-origin:50% 88%}72%{transform:scaleY(1.06);transform-origin:50% 88%}}
+@keyframes sv-ears{32%{transform:scaleX(1.12) scaleY(.72)}56%{transform:scaleX(.96) scaleY(1.1)}}
+@keyframes sv-blink{22%,42%{transform:scaleY(1)}32%{transform:scaleY(.15)}}
+@keyframes sv-fin{26%,73%{transform:rotate(15deg)}50%{transform:rotate(-18deg)}}
+@keyframes sv-spin{38%{transform:rotate(-32deg)}70%{transform:rotate(9deg)}}
+@keyframes sv-fly{40%{transform:translate(2px,-2px) rotate(-6deg)}68%{transform:translate(-1px,.5px)}}
+
+
+[data-sv-motion="left"] { --sv-motion:sv-left }
+[data-sv-motion="right"] { --sv-motion:sv-right }
+[data-sv-motion="down"] { --sv-motion:sv-down }
+[data-sv-motion="search"] { --sv-motion:sv-search }
+@keyframes sv-left { 26%{transform:translateX(-2.5px)} 55%{transform:translateX(.5px)} }
+@keyframes sv-right { 26%{transform:translateX(2.5px)} 55%{transform:translateX(-.5px)} }
+@keyframes sv-down { 26%{transform:translateY(2.5px)} 55%{transform:translateY(-.5px)} }
+@keyframes sv-search { 24%{transform:translate(-1px,-1px) scale(1.08)} 52%{transform:translateX(1.5px)} }
+[data-sv-motion="wave"] { --sv-motion:sv-wave; transform-origin:50% 65% }
+[data-sv-motion="gate"] { --sv-motion:sv-gate; transform-origin:50% 70% }
+[data-sv-motion="label"] { --sv-motion:sv-label }
+@keyframes sv-wave { 30%{transform:rotate(-17deg)} 61%{transform:rotate(12deg)} }
+@keyframes sv-gate { 38%{transform:scaleX(.55)} 68%{transform:scaleX(1.1)} }
+@keyframes sv-label { 35%{transform:translateY(-1.6px)} }
+
+/* Pivots sit on the ear, chin, wrist or root of the tail on a 24-unit grid. */
+[data-sv-motion="listen"] { --sv-motion:sv-listen; transform-origin:50% 62% }
+[data-sv-motion="flop"] { --sv-motion:sv-flop; transform-origin:50% 19% }
+[data-sv-motion="pant"] { --sv-motion:sv-pant; transform-box:fill-box; transform-origin:50% 0 }
+[data-sv-motion="five"] { --sv-motion:sv-five; transform-origin:50% 91% }
+[data-sv-motion="curious"] { --sv-motion:sv-curious; transform-origin:50% 60% }
+[data-sv-motion="wag"] { --sv-motion:sv-wag; transform-origin:79% 54% }
+[data-sv-motion="purr"] { --sv-motion:sv-purr }
+[data-sv-motion="treat"] { --sv-motion:sv-treat; transform-origin:50% 27% }
+
+@keyframes sv-listen {
+  29%,46% { transform:rotate(-17deg) translateY(-.8px) }
+  74% { transform:rotate(3deg) }
+}
+@keyframes sv-flop {
+  24% { transform:scale(1.09,.77) }
+  43% { transform:scale(.97,1.08) }
+  64% { transform:scale(1.05,.89) }
+}
+@keyframes sv-pant {
+  22%,58% { transform:scaleY(.5) }
+  39%,75% { transform:scaleY(1.13) }
+}
+@keyframes sv-five {
+  17% { transform:translateY(-1px) rotate(-13deg) }
+  40% { transform:translateY(-1.6px) rotate(15deg) }
+  65% { transform:rotate(-10deg) }
+  82% { transform:rotate(4deg) }
+}
+@keyframes sv-curious {
+  28% { transform:translateY(2.1px) scaleY(.88) }
+  55% { transform:translateY(-1.6px) rotate(6deg) }
+  78% { transform:translateY(.3px) }
+}
+@keyframes sv-wag {
+  14%,51% { transform:rotate(-31deg) }
+  34%,69% { transform:rotate(19deg) }
+  85% { transform:rotate(-16deg) }
+}
+@keyframes sv-purr {
+  30% { transform:translate(-1px,1px) rotate(-12deg) }
+  64% { transform:translate(1px,.5px) rotate(9deg) }
+}
+@keyframes sv-treat {
+  23% { transform:translateY(-1.6px) rotate(10deg) }
+  48% { transform:translateY(2.1px) rotate(15deg) }
+  74% { transform:translateY(-.5px) rotate(-6deg) }
+}

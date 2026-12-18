@@ -1,0 +1,72 @@
+.sv-button {
+  --sv-ink:#24231f;
+  --sv-paper:#fffaf0;
+  --sv-wash:#ffcb60;
+  --sv-ease:cubic-bezier(.22,1,.36,1);
+  position:relative;
+  isolation:isolate;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  min-height:48px;
+  max-width:100%;
+  border-radius:40px;
+  background:#f59e0b;
+  color:var(--sv-ink);
+  padding:5px 5px 5px 20px;
+  cursor:pointer;
+  font:650 16px/1.2 var(--font-golos,sans-serif);
+}
+.sv-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.sv-disc {
+  --icon-accent:#ffb226;
+  flex:none;
+  color:var(--sv-paper);
+  background:var(--sv-ink);
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+}
+.sv-wash { position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:hidden }
+.sv-wash:before {
+  content:"";
+  position:absolute;
+  right:5px;
+  top:calc(50% - 19px);
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:var(--sv-wash);
+  opacity:0;
+}
+.sv-button[data-variant="ink"] { color:var(--sv-paper); background:var(--sv-ink); --sv-wash:#534634 }
+.sv-button[data-variant="ink"] .sv-disc { background:var(--sv-paper); color:var(--sv-ink); --icon-accent:#ec9000 }
+.sv-button[data-variant="outline"] { box-shadow:inset 0 0 0 1.5px #cfc5b2; background:transparent; --sv-wash:#fff0c9 }
+.sv-button[data-variant="outline"] .sv-disc { background:#ffedc5; color:inherit; --icon-accent:#e88800 }
+.sv-button[data-variant="plain"] { flex-direction:row-reverse; gap:7px; background:transparent; padding:0 12px; --sv-wash:#fff0c9 }
+.sv-button[data-variant="plain"] .sv-disc { background:transparent; color:inherit; width:auto; --icon-accent:#f59e0b }
+.sv-button[data-variant="plain"] .sv-wash:before { left:5px }
+.sv-button[data-variant="round"] { padding:5px; background:var(--sv-ink); --sv-wash:#534634 }
+.sv-button[data-variant="round"] .sv-disc { background:transparent }
+.sv-button:disabled { opacity:.5; cursor:default }
+.sv-button:focus-visible { outline:3px solid #995108; outline-offset:3px }
+.sv-button:is(:focus-visible,[data-sv-playing="press"]) .sv-wash:before { transform:scale(18); opacity:1 }
+@media (hover:hover) and (pointer:fine) {
+  .sv-button:not(:disabled):hover .sv-wash:before { transform:scale(18); opacity:1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sv-button { transition:transform .24s var(--sv-ease) }
+  .sv-disc { transition:transform .24s var(--sv-ease) }
+  .sv-wash:before { transition:transform .42s cubic-bezier(.36,.1,.24,1), opacity .24s }
+  .sv-button:enabled:active { transform:scale(.97); transition-duration:90ms }
+  .sv-button:not(:disabled):active .sv-disc { transform:scale(.93); transition-duration:90ms }
+}
+@media (prefers-reduced-motion:reduce) {
+  .sv-button, .sv-button .sv-disc, .sv-button .sv-wash::before {
+    transition:none !important;
+    animation:none !important;
+  }
+}
