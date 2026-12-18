@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import { chromium } from 'playwright-core';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -22,7 +23,7 @@ try {
   const metrics=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelectorAll('h1').length,sections:[...document.querySelectorAll('.pet-profile__section')].map(e=>{const s=getComputedStyle(e);return [s.paddingTop,s.paddingBottom]})}));
   assert.ok(metrics.scroll<=width,`overflow ${width}`);assert.equal(metrics.h1,1);metrics.sections.forEach(p=>assert.equal(p[0],p[1]));
   if([320,390,1440].includes(width)){
-   await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});
+   await page.addScriptTag({content:axeCore.source});
    metrics.axe=await page.evaluate(async()=>{const result=await axe.run(document.querySelector('main'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))});
   }
   report.push(metrics);await fs.writeFile(out+'/report.json',JSON.stringify({report,errors},null,2));

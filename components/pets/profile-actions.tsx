@@ -1,6 +1,6 @@
 'use client';
 
-import { Heart, RotateCcw } from 'lucide-react';
+import { FavoriteIcon as Heart, RotateCcwIcon as RotateCcw } from "@/components/icons/ui";
 import { toggleFavorite, useFavorites, useFavoritesReady } from '@/lib/pets/favorites';
 
 export function ProfileFavorite({ id, name }: { id: string; name: string }) {

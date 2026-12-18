@@ -1,20 +1,13 @@
-import Image, { getImageProps } from 'next/image';
-import { ArrowDown, PawPrint } from 'lucide-react';
+import Image from 'next/image';
+import { ShelterLandscape } from './shelter-landscape';
+import { ArrowDownIcon as ArrowDown } from "@/components/icons/ui";
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
 
 export function PetsHero() {
-  const common = { alt: '', quality: 90, sizes: '(min-width: 1800px) 1800px, 100vw' };
-  const desktop = getImageProps({ ...common, src: '/pets/hero-home-desktop.webp', width: 1536, height: 1024 }).props;
-  const tablet = getImageProps({ ...common, sizes: '(min-width: 1000px) 1000px, 100vw', src: '/pets/hero-home-tablet-hd.webp', width: 1254, height: 1254 }).props;
-  const mobile = getImageProps({ ...common, src: '/pets/hero-home-mobile-hd.webp', width: 1024, height: 1536 }).props;
   return (
     <section className="pets-cover" aria-labelledby="pets-hero-title">
       <div className="pets-cover__inner">
-        <picture className="pets-cover__scene">
-          <source media="(max-width: 599px)" srcSet={mobile.srcSet} sizes={mobile.sizes} width={1024} height={1536} />
-          <source media="(max-width: 1199px)" srcSet={tablet.srcSet} sizes={tablet.sizes} width={1254} height={1254} />
-          {/* Art direction: each source has its own composition and intrinsic ratio. */}
-          <img {...desktop} alt="" loading="eager" />
-        </picture>
+        <ShelterLandscape className="pets-cover__scene" />
         <div className="pets-cover__copy">
           <h1 id="pets-hero-title">Давайте <span>знакомиться</span></h1>
           <p className="pets-cover__intro"><strong>Они ждут <em>своих людей.</em></strong><span>Собаки и кошки приюта «Светлый» в Ярославле <mark>ищут дом.</mark></span></p>

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { Suspense } from 'react';
 import { ProfileCommunity } from './profile-community';
-import { PawPrint } from 'lucide-react';
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
 import { ProfilePhoto } from './profile-photo';
 import { CampaignDonateForm } from '@/components/campaigns/campaign-donate-form';
 import './profile-support.css';

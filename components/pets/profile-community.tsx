@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowUpRight, CalendarHeart, HandHeart, HeartHandshake, Target, UsersRound } from 'lucide-react';
+import { ArrowUpRightIcon as ArrowUpRight, CalendarHeartIcon as CalendarHeart, TargetIcon as Target, UsersRoundIcon as UsersRound } from "@/components/icons/ui";
+import { DonateIcon as HandHeart, DonateIcon as HeartHandshake } from "@/components/icons/brand";
 import { campaignsService } from '@/lib/api/services/campaigns';
 import { donationsService } from '@/lib/api/services/donations';
 

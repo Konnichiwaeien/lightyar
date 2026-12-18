@@ -1,7 +1,18 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowUpDown, ChevronDown, Heart, Home, PawPrint, RotateCcw, Ruler, Search, SlidersHorizontal, VenusAndMars, X } from 'lucide-react';
+import {
+  ArrowUpDownIcon as ArrowUpDown,
+  ChevronDownIcon as ChevronDown,
+  FavoriteIcon as Heart,
+  RotateCcwIcon as RotateCcw,
+  RulerIcon as Ruler,
+  SearchIcon as Search,
+  FiltersIcon as SlidersHorizontal,
+  VenusAndMarsIcon as VenusAndMars,
+  CloseIcon as X,
+} from "@/components/icons/ui";
+import { FoundationIcon as Home, PetsIcon as PawPrint } from "@/components/icons/brand";
 import { useFavorites, useFavoritesReady } from '@/lib/pets/favorites';
 
 export function PetsControls() {

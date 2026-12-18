@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import {chromium} from 'playwright-core';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -48,7 +49,7 @@ try {
   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
   await card.locator('.pet-entry__body').screenshot({path:`${out}/expanded-${width}.png`});
   if([320,1440].includes(width)){
-   await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});
+   await page.addScriptTag({content:axeCore.source});
    geometry.axe=await page.evaluate(async()=>{const r=await window.axe.run(document.querySelector('main'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));});
   }
   assert.equal(errors.length,0);

@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import {chromium} from 'playwright-core';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -44,7 +45,7 @@ try{
   const dialogBounds=await dialog.boundingBox();assert.ok(dialogBounds.x>=0&&dialogBounds.x+dialogBounds.width<=width);
   let axe=[];
   if([320,390,1440].includes(width)){
-   await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});
+   await page.addScriptTag({content:axeCore.source});
    axe=await page.evaluate(async()=>{const r=await window.axe.run(document.querySelector('dialog'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));});assert.deepEqual(axe,[]);
    await dialog.locator('label').filter({hasText:'Кошку'}).click();assert.equal(await dialog.getByLabel('Кошку',{exact:true}).isChecked(),true);
    for(let step=2;step<=4;step++){await dialog.getByRole('button',{name:'Дальше',exact:true}).click();await page.waitForTimeout(260);await dialog.screenshot({path:`${out}/quiz-step${step}-${width}.png`});}

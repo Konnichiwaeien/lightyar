@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import {chromium} from 'playwright-core';
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
@@ -40,7 +41,7 @@ try{
   await page.locator('#pets-catalog').evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-24,behavior:'instant'}));
   await page.waitForTimeout(100);await page.screenshot({path:`${out}/catalog-${width}.png`});
   if([320,390,1440].includes(width)){
-   await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});
+   await page.addScriptTag({content:axeCore.source});
    const issues=await page.evaluate(async()=>{const r=await axe.run(document.querySelector('main'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>v.id);});assert.deepEqual(issues,[]);
   }
   release();await loading.waitFor({state:'detached'});await page.waitForLoadState('networkidle');

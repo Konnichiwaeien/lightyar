@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import { chromium } from 'playwright-core';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -31,7 +32,7 @@ try {
   assert.equal(metrics.body, 'rgb(244, 241, 235)');
   assert.equal(metrics.root, metrics.body);
   if ([320,390,1440].includes(width)) {
-   await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});
+   await page.addScriptTag({content:axeCore.source});
    metrics.axe = await page.evaluate(async () => (await axe.run(document.querySelector('main'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
   }
   report.push(metrics); await fs.writeFile(out+'/report.json',JSON.stringify({report,errors},null,2));

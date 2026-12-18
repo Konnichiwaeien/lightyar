@@ -8,7 +8,7 @@ export interface MappedPet {
   name: string;
   species: string;
   breed: string;
-  age: number;
+  age?: number;
   gender: string;
   image: string;
   images: string[];
@@ -17,7 +17,7 @@ export interface MappedPet {
   tag: string;
   colorName: string;
   colorHex: string;
-  size: 'small' | 'medium' | 'large';
+  size?: 'small' | 'medium' | 'large';
   activity: number;
   friendliness: number;
   trainability: number;
@@ -36,14 +36,14 @@ export function normalizePetData(pet: StrapiPet): MappedPet {
   const petStatus = pet.petStatus || "shelter";
   const speciesText = pet.type === "dog" ? "Собака" : "Кошка";
   const genderText = pet.sex === "male" ? "Мальчик" : pet.sex === "female" ? "Девочка" : pet.sex === "mixed" ? "Мальчики и девочки" : "Пол не указан";
-  
+
   // Resolve breed
-  const breedText = pet.type === "dog" 
-    ? (pet.dogBreed?.name || "Метис") 
-    : (pet.catBreed?.name || "Метис");
+  const breedText = pet.type === "dog"
+    ? (pet.dogBreed?.name || "")
+    : (pet.catBreed?.name || "");
 
   // Resolve age
-  const ageInYears = calculateAgeInYears(pet.birthDate);
+  const ageInYears = pet.birthDate ? calculateAgeInYears(pet.birthDate) : undefined;
 
   // Resolve color
   const colorName = pet.color?.name || "";
@@ -82,7 +82,7 @@ export function normalizePetData(pet: StrapiPet): MappedPet {
     tag: tag,
     colorName,
     colorHex,
-    size: pet.size || "medium",
+    size: pet.size ?? undefined,
     activity: pet.activity || 3,
     friendliness: pet.friendliness || 3,
     trainability: pet.trainability || 3,

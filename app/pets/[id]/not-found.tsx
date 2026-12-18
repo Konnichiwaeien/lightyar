@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowLeft, PawPrint } from 'lucide-react';
+import { ArrowLeftIcon as ArrowLeft } from "@/components/icons/ui";
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
 import { InnerHeader } from '@/components/layout/inner-header';
 import '@/components/pets/pet-profile.css';
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Info, Sparkles, X } from "lucide-react";
+import { InfoIcon as Info, SparklesIcon as Sparkles, CloseIcon as X } from "@/components/icons/ui";
 import { motion, AnimatePresence } from "framer-motion";
 import { getBreedInfo } from "@/lib/helpers/pets/breed-database";
 

@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { useState } from 'react';
-import { ImageOff } from 'lucide-react';
+import { ImageOffIcon as ImageOff } from "@/components/icons/ui";
 
 /** Keep the CMS rendition available if the image optimizer is temporarily unavailable. */
 export function ProfilePhoto({ src, fallbackSrc, alt, sizes, preload = false, className }: { src: string; fallbackSrc?: string; alt: string; sizes: string; preload?: boolean; className?: string }) {

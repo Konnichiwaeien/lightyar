@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import { chromium } from 'playwright-core';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ try{
   await page.waitForFunction(()=>{const photo=document.querySelector('.pet-gallery__image');return photo?.complete && photo.naturalWidth>0},{},{timeout:30000});
   await page.locator('.pet-profile__hero').screenshot({path:`${out}/hero-${width}.png`});await page.locator('#help-pet').scrollIntoViewIfNeeded();await page.waitForFunction(()=>[...document.querySelectorAll('#help-pet img')].every(img=>img.complete&&img.naturalWidth>0),null,{timeout:60000});await page.locator('#help-pet').screenshot({path:`${out}/support-${width}.png`});
   const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,form:document.querySelector('.pet-support__form').getBoundingClientRect().width,paymentNotice:getComputedStyle(document.querySelector('#help-pet .donation-provider-button__copy small')).display}));assert.ok(geometry.scroll<=width,`Overflow ${width}`);assert.notEqual(geometry.paymentNotice,'none');
-  await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});geometry.axe=await page.evaluate(async()=>{const r=await axe.run(document.querySelector('#help-pet'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))});report.push(geometry);
+  await page.addScriptTag({content:axeCore.source});geometry.axe=await page.evaluate(async()=>{const r=await axe.run(document.querySelector('#help-pet'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))});report.push(geometry);
  }
  const section=page.locator('#help-pet');assert.equal(await section.locator('[name=donationTargetKind]').inputValue(),'pet');assert.equal(await section.locator('[name=donationTargetId]').inputValue(),id);assert.equal(await section.getByRole('button',{name:'Убрать назначение взноса'}).count(),0);
  await section.locator('.donation-tier:has(input[value="1000"])').click();assert.match(await section.locator('.donation-provider-button').innerText(),/1\s000/);

@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import {chromium} from 'playwright-core';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -17,7 +18,7 @@ try{
   while(performance.now()-start<400){await new Promise(requestAnimationFrame);const viewer=document.querySelector('.pet-gallery__viewer');values.push(viewer?Number(getComputedStyle(viewer).opacity):0);}return values;
  });
  assert.ok(opacity.some(v=>v>0&&v<1));
- await p.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});
+ await p.addScriptTag({content:axeCore.source});
  const axe=await p.evaluate(async()=>(await window.axe.run(document.querySelector('dialog'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(v=>v.id));assert.deepEqual(axe,[]);
  for(let i=0;i<6;i++){await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.querySelector('dialog').contains(document.activeElement)),true);}
  for(let i=0;i<6;i++){await p.keyboard.press('Shift+Tab');assert.equal(await p.evaluate(()=>document.querySelector('dialog').contains(document.activeElement)),true);}

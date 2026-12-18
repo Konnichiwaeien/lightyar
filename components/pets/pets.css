@@ -34,7 +34,7 @@ html:has(.pets-page),body:has(.pets-page){background-color:#f4f1eb}
 .pets-status{display:flex;gap:4px;padding:5px;background:#fff;border:1px solid #e5dfd5;border-radius:999px;flex-shrink:0}
 .pets-status button{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 22px;min-height:48px;border:0;border-radius:999px;font-size:14px;font-weight:600;color:var(--pets-muted);background:none;white-space:nowrap}
 .pets-status button[aria-pressed=true]{background:#2e2620;color:#fff}
-.pets-status button[aria-pressed=true] svg{color:#fbbf24}
+.pets-status button[aria-pressed=true] svg{color:#fbbf24;--icon-accent:#2e2620}
 .pets-status button:last-child[aria-pressed=true] svg{color:#a7e4bd}
 .pets-favorites{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 15px;border:1px solid #eed8dc;background:#fff8f8;border-radius:999px;color:#913b51;font-size:13px;font-weight:600;white-space:nowrap}
 .pets-favorites[aria-pressed=true]{background:#97374e;border-color:#97374e;color:#fff}
@@ -81,7 +81,8 @@ html:has(.pets-page),body:has(.pets-page){background-color:#f4f1eb}
 .pet-entry__favorite[aria-pressed=true]{color:#a13352;background:#fff1f4}
 .pet-entry__status{position:absolute;top:17px;left:15px;display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:999px;background:#fff8e8;color:#754817;font-size:12px;font-weight:600}
 .pet-entry__status[data-home=true]{background:#ecf7ed;color:#386047}
-.pet-entry__species{font-size:12px;color:#72695b;flex-shrink:0}
+.pet-entry__species{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5a5247;flex-shrink:0}
+.pet-entry__species svg{color:#302c25}
 .pet-entry__badges{list-style:none;display:flex;flex-wrap:wrap;gap:7px;padding:0;margin:16px 0 0}
 .pet-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid #e7e1d8;background:#f8f6f2;color:#62584c;padding:6px 10px;border-radius:999px;font-size:11px;line-height:1.4;font-weight:500;max-width:100%;overflow-wrap:anywhere}
 .pet-badge svg{flex-shrink:0}
@@ -105,8 +106,8 @@ html:has(.pets-page),body:has(.pets-page){background-color:#f4f1eb}
 .pet-trait__rating i[data-filled=true]{background:#b97410}
 .pet-trait__unknown{font-size:10px;color:#706350;text-align:right}
 .pet-entry__details p{font-size:12px;color:var(--pets-muted)}
-.pet-entry__cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:fit-content;max-width:100%;min-height:48px;margin-top:8px;padding:12px 19px;border-radius:999px;background:#2e2620;color:#fff;text-decoration:none;font-weight:600;font-size:13px;white-space:nowrap}
-.pet-entry__cta>svg{flex-shrink:0}.pet-entry__cta>svg:first-child{color:#fbbf24}
+.pet-entry .pet-entry__cta{width:fit-content;margin-top:8px;font-size:14px;text-decoration:none}
+
 .pets-empty{padding:var(--pets-content-gap) 0;max-width:560px}
 .pets-empty h3{font-family:var(--font-playfair),serif;font-size:32px;line-height:1.2}
 .pets-empty p{margin:18px 0;color:var(--pets-muted);line-height:1.65}
@@ -137,9 +138,9 @@ html:has(.pets-page),body:has(.pets-page){background-color:#f4f1eb}
 .pet-entry{transition:transform 280ms cubic-bezier(.22,1,.36,1),box-shadow 280ms ease,border-color 220ms ease}
 .pet-entry__image{transition:transform 650ms cubic-bezier(.22,1,.36,1)}
 .pet-entry h2 a,.pet-entry__details-toggle,.pets-text-link,.pets-select,.pets-search>div{transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease,box-shadow 220ms ease}
-.pet-entry__cta svg:last-child,.pets-button svg,.pet-entry h2 svg{transition:transform 220ms cubic-bezier(.22,1,.36,1)}
+.pets-button svg,.pet-entry h2 svg{transition:transform 220ms cubic-bezier(.22,1,.36,1)}
 .pets-page :where(.pets-button,.pet-entry__cta):focus-visible{background:#f59e0b;color:#24231f;box-shadow:0 0 0 5px #f59e0b26}
-.pet-entry__cta:focus-visible>svg:first-child{color:currentColor}
+
 .pets-select:focus-within,.pets-search>div:focus-within{border-color:#a36b21;box-shadow:0 0 0 4px #c48a2420}
 .pet-entry:focus-within{border-color:#c7a16b;box-shadow:0 12px 30px #3222140d}
 .pets-page :where(.pets-button,.pet-entry__cta,.pets-search button,.pets-status button,.pets-favorites,.pet-entry__favorite,.pet-entry__photos button):active{transform:scale(.96);transition-duration:100ms}
@@ -154,7 +155,7 @@ html:has(.pets-page),body:has(.pets-page){background-color:#f4f1eb}
   .pet-entry:hover .pet-entry__image{transform:scale(1.035)}
   .pet-entry:hover h3 a{color:#8c5310}
   .pets-page :where(.pets-button,.pet-entry__cta,.pets-search button:not(.pets-search__clear)):hover{background:#f59e0b;color:#24231f;box-shadow:0 5px 16px #d4932029;transform:translateY(-2px)}
-  .pet-entry__cta:hover>svg:first-child{color:currentColor}.pet-entry__cta:hover>svg:last-child,.pet-entry h2 a:hover svg{transform:translate(2px,-2px)}
+  .pet-entry h2 a:hover svg{transform:translate(2px,-2px)}
   .pets-button:hover svg{transform:translateY(3px)}
   .pets-status button:not([aria-pressed=true]):hover{background:#f4edde;color:#24231f}
   .pets-favorites:hover,.pet-entry__favorite:hover{background:#ffe9ee;color:#a13352;border-color:#e4b5bf;transform:translateY(-2px)}

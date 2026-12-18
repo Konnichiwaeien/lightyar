@@ -7,7 +7,13 @@ import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y } from 'swiper/modules';
 import type { Swiper as SwiperInstance } from 'swiper';
-import { ArrowLeft, ArrowRight, Expand, ImageOff, X } from 'lucide-react';
+import {
+  ArrowLeftIcon as ArrowLeft,
+  ArrowRightIcon as ArrowRight,
+  ExpandIcon as Expand,
+  ImageOffIcon as ImageOff,
+  CloseIcon as X,
+} from "@/components/icons/ui";
 import { ProfilePhoto } from './profile-photo';
 import { useLenis } from '@/components/ui/smooth-scroll';
 import 'swiper/css';

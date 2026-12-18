@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,9 +7,6 @@ const out = '../tmp/pets-qa';
 await fs.mkdir(out,{recursive:true});
 const browser = await chromium.launch({channel:'chrome',headless:true});
 const report = {viewports:[],interactions:[],errors:[],resources:{}};
-let axe;
-try { axe = await fs.readFile('../tmp/axe.min.js','utf8'); } catch {}
-try { if(!axe) axe = await fetch('https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.3/axe.min.js').then(r=>{if(!r.ok)throw Error(r.status);return r.text();}); } catch(e){report.axeUnavailable=String(e);}
 for(const width of (process.argv.includes('--flows-only') ? [] : [320,390,768,1024,1440,1920])) {
   const context=await browser.newContext({viewport:{width,height:900}});
   const page=await context.newPage();
@@ -23,8 +21,8 @@ for(const width of (process.argv.includes('--flows-only') ? [] : [320,390,768,10
   assert.ok(geometry.scroll <= width,JSON.stringify(geometry));
   assert.equal(geometry.heading,1);
   assert.equal(geometry.cards,12);
-  if(axe && [320,1440].includes(width)){
-    await page.addScriptTag({content:axe});
+  if([320,1440].includes(width)){
+    await page.addScriptTag({content:axeCore.source});
     geometry.axe=await page.evaluate(async()=>{const r=await window.axe.run(document.querySelector('main'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));});
   }
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));

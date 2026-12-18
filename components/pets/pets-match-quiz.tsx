@@ -2,7 +2,19 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, Check, Heart, House, Moon, PawPrint, Ruler, Sun, Users, RotateCcw } from 'lucide-react';
+import {
+  ArrowLeftIcon as ArrowLeft,
+  ArrowRightIcon as ArrowRight,
+  CheckIcon as Check,
+  FavoriteIcon as Heart,
+  HouseIcon as House,
+  MoonIcon as Moon,
+  RulerIcon as Ruler,
+  SunIcon as Sun,
+  UsersIcon as Users,
+  RotateCcwIcon as RotateCcw,
+} from "@/components/icons/ui";
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
 import type { MappedPet } from '@/lib/helpers/pets/normalize-pet-data';
 
 const questions = [

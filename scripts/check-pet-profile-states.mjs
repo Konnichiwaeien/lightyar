@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
@@ -38,6 +39,6 @@ try{
  await page.goto('http://localhost:3003/pets/v1z7kkj01b7ch2tl5u6s1o1j',{waitUntil:'networkidle'});assert.equal(await page.locator('#meet-pet').count(),0);assert.match(await page.locator('.pet-profile__status').innerText(),/Уже дома/);await page.screenshot({path:out+'/state-home-mobile.png'});
  await page.goto('http://localhost:3003/pets/uvpj4x6wdj2urazegzoxcqtf',{waitUntil:'networkidle'});
  await page.locator('.pet-gallery__stage').evaluate(target=>{target.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[new Touch({identifier:0,target,clientX:250,clientY:300})]}));target.dispatchEvent(new TouchEvent('touchend',{bubbles:true,changedTouches:[new Touch({identifier:0,target,clientX:80,clientY:300})]}));});assert.match(await page.locator('.pet-gallery__image').getAttribute('alt'),/Фото 2/);
- await page.getByRole('button',{name:'Открыть фото целиком'}).click();await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});const violations=await page.evaluate(async()=>{const r=await axe.run(document.querySelector('dialog'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>v.id)});assert.deepEqual(violations,[]);await page.screenshot({path:out+'/gallery-mobile.png'});
+ await page.getByRole('button',{name:'Открыть фото целиком'}).click();await page.addScriptTag({content:axeCore.source});const violations=await page.evaluate(async()=>{const r=await axe.run(document.querySelector('dialog'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>v.id)});assert.deepEqual(violations,[]);await page.screenshot({path:out+'/gallery-mobile.png'});
  await fs.writeFile(out+'/states.json',JSON.stringify({empty:'passed',loading:'passed (real route with delayed CMS)',error:'passed',retry:'passed',home:'passed',swipe:'passed',dialogAxe:violations},null,2));console.log('Empty, loading, error, retry, home, swipe, modal axe: passed');
 }catch(error){await fs.writeFile(out+'/states-failure.txt',logs);throw error}finally{release();await browser.close();server.kill();await new Promise(resolve=>proxy.close(resolve));}

@@ -1,5 +1,5 @@
 'use client';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcwIcon as RotateCcw } from "@/components/icons/ui";
 import Link from 'next/link';
 import { InnerHeader } from '@/components/layout/inner-header';
 import '@/components/pets/pet-profile.css';

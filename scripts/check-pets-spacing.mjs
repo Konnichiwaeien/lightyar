@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import {chromium} from 'playwright-core';
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
@@ -25,7 +26,7 @@ try{
   assert.equal(geometry.noteCount,0,'Decorative caption was removed');
   for(const key of ['helpHeadingToText','helpTextToButton','meetingHeadingToText','meetingTextToButton'])assert.ok(Math.abs(geometry[key]-(width<=700?20:24))<1,`${width} ${key}: ${geometry[key]}`);
   if([320,390,1440].includes(width)){
-   await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});const violations=await page.evaluate(async()=>{const r=await axe.run(document.querySelector('main'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));});assert.deepEqual(violations,[]);
+   await page.addScriptTag({content:axeCore.source});const violations=await page.evaluate(async()=>{const r=await axe.run(document.querySelector('main'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));});assert.deepEqual(violations,[]);
   }
   assert.deepEqual(errors,[]);report.push(geometry);await fs.writeFile(`${out}/report.json`,JSON.stringify(report,null,2));console.log('PASS',width);
  }

@@ -212,7 +212,7 @@ html:has(.pet-profile),body:has(.pet-profile){background-color:#f4f1eb}
 /* When related pets are absent, carry the last color field through the footer corners. */
 body:has(.pet-support):not(:has(.pet-profile__related)) #footer{background:#ece3d2;border-radius:0;border-top:0;isolation:isolate}
 body:has(.pet-profile__meeting):not(:has(.pet-profile__related)) #footer{background:#f5a008}
-body:has(.pet-support):not(:has(.pet-profile__related)) #footer::before{content:'';position:absolute;inset:0;border-radius:40px 40px 0 0;background:#fcfaf7;z-index:-1}
+body:has(.pet-support):not(:has(.pet-profile__related)) #footer::before{content:'';position:absolute;inset:0;border-radius:40px 40px 0 0;background:var(--footer-paper);z-index:-1}
 @media(min-width:768px){body:has(.pet-support):not(:has(.pet-profile__related)) #footer::before{border-radius:56px 56px 0 0}}
 html:has(.pet-gallery__dialog[open]){overflow:hidden}
 .pet-profile__hero{padding-bottom:var(--profile-space)}

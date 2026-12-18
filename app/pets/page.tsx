@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ArrowUpRightIcon as ArrowUpRight, MessageCircleIcon as MessageCircle } from "@/components/icons/ui";
 import { InnerHeader } from '@/components/layout/inner-header';
 import { PetsHero } from '@/components/pets/pets-hero';
 import { PetsControls } from '@/components/pets/pets-controls';

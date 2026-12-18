@@ -5,7 +5,29 @@ import Image from 'next/image';
 import { ProfilePhoto } from '@/components/pets/profile-photo';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { connection } from 'next/server';
-import { ArrowLeft, ArrowDown, ArrowUpRight, BookOpenText, CalendarDays, Heart, HeartHandshake, Home, Info, MapPin, Mars, MessageCircle, PawPrint, Ruler, ScanHeart, ShieldCheck, Sparkles, Venus, Weight, Zap, GraduationCap } from 'lucide-react';
+import {
+  ArrowLeftIcon as ArrowLeft,
+  ArrowDownIcon as ArrowDown,
+  ArrowUpRightIcon as ArrowUpRight,
+  BookOpenTextIcon as BookOpenText,
+  CalendarDaysIcon as CalendarDays,
+  FavoriteIcon as Heart,
+  HeartHandshakeIcon as HeartHandshake,
+  HomeIcon as Home,
+  InfoIcon as Info,
+  MapPinIcon as MapPin,
+  MarsIcon as Mars,
+  MessageCircleIcon as MessageCircle,
+  RulerIcon as Ruler,
+  ScanHeartIcon as ScanHeart,
+  ShieldCheckIcon as ShieldCheck,
+  SparklesIcon as Sparkles,
+  VenusIcon as Venus,
+  WeightIcon as Weight,
+  ZapIcon as Zap,
+  GraduationCapIcon as GraduationCap,
+} from "@/components/icons/ui";
+import { PetsIcon as PawPrint } from "@/components/icons/brand";
 import { ProfileSupport } from '@/components/pets/profile-support';
 import { InnerHeader } from '@/components/layout/inner-header';
 import { ProfileGallery } from '@/components/pets/profile-gallery';

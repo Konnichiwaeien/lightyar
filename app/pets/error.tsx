@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AlertTriangleIcon as AlertTriangle, RotateCcwIcon as RotateCcw } from "@/components/icons/ui";
 import { InnerHeader } from "@/components/layout/inner-header";
 
 interface ErrorProps {

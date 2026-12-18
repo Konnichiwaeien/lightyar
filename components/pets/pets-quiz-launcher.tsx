@@ -1,7 +1,7 @@
 "use client";
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ListChecks, X } from 'lucide-react';
+import { ArrowRightIcon as ArrowRight, ListChecksIcon as ListChecks, CloseIcon as X } from "@/components/icons/ui";
 import type { MappedPet } from '@/lib/helpers/pets/normalize-pet-data';
 import { useLenis } from '@/components/ui/smooth-scroll';
 const Quiz = dynamic(() => import('./pets-match-quiz').then(module => module.PetsMatchQuiz), {loading:()=><p role="status">Загружаем вопросы…</p>});

@@ -1,3 +1,4 @@
+import axeCore from 'axe-core';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
@@ -43,7 +44,7 @@ try{
    }else if(state==='empty'){assert.match(await section.innerText(),/Отдельного сбора сейчас нет/);assert.equal(await section.locator('progress').count(),0);}
    else {assert.match(await section.innerText(),/Не удалось загрузить сборы/);assert.match(await section.innerText(),/Не удалось загрузить список/);assert.doesNotMatch(await section.innerText(),/взносов через сайт нет/);}
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   await page.addScriptTag({content:await fs.readFile('../tmp/axe.min.js','utf8')});
+   await page.addScriptTag({content:axeCore.source});
    const axe=await page.evaluate(async()=> (await window.axe.run(document.querySelector('.pet-support__community'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
    assert.deepEqual(axe,[]);await section.screenshot({path:`${out}/community-${state}-${width}.png`});
    // No related animals: the rounded footer must also have continuous paper here.
